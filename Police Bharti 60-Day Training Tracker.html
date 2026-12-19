@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Police Bharti 60-Day Training Tracker</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --bg-elev: #0f1623;
+      --card: #111827;
+      --card-2: #162032;
+      --border: #1f2937;
+      --border-hi: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-d: #059669;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.14);
+      --sky: #38bdf8;
+      --sky-bg: rgba(56, 189, 248, 0.14);
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Header */
+    .app-header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(9, 13, 22, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .header-inner {
+      max-width: 980px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, #10b981, #047857);
+      display: flex; align-items: center; justify-content: center;
+      color: #052e1c; font-weight: 900; font-size: 12px; letter-spacing: 0.4px;
+      flex-shrink: 0;
+    }
+    .brand h1 { font-size: 15px; font-weight: 700; color: #fff; line-height: 1.2; }
+    .brand p { font-size: 11px; color: var(--muted); }
+    .brand p strong { color: var(--emerald); }
+
+    /* Desktop Top Nav */
+    .top-nav {
+      display: none; background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-nav-inner {
+      max-width: 980px; margin: 0 auto; padding: 0 12px;
+      display: flex; gap: 4px; overflow-x: auto;
+    }
+    .top-nav button {
+      background: transparent; border: none; border-bottom: 2px solid transparent;
+      color: var(--muted); font-size: 12.5px; font-weight: 600;
+      padding: 11px 14px; cursor: pointer; white-space: nowrap;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .top-nav button.active {
+      color: var(--emerald); border-bottom-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.06);
+    }
+
+    /* Main Content */
+    main { max-width: 980px; margin: 0 auto; padding: 14px 12px 92px; }
+    @media (min-width: 820px) {
+      .top-nav { display: block; }
+      .bottom-nav { display: none !important; }
+      main { padding: 18px 16px 36px; }
+    }
+
+    /* Mobile Bottom Nav (6 clean tabs) */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: rgba(9, 13, 22, 0.98);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px;
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    }
+    .bottom-nav button {
+      background: transparent; border: none; border-radius: 9px;
+      color: var(--muted); padding: 6px 2px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 10px; font-weight: 600; cursor: pointer;
+    }
+    .bottom-nav button.active { color: var(--emerald); background: var(--emerald-bg); }
+    .bottom-nav svg { width: 18px; height: 18px; }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+    }
+    .card-emerald { border-color: rgba(16, 185, 129, 0.45); }
+    .card-amber { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.07); }
+    .card-rose { border-color: rgba(244, 63, 94, 0.45); background: rgba(244, 63, 94, 0.07); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 640px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .mt-1 { margin-top: 4px; } .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; }
+    .mb-1 { margin-bottom: 4px; } .mb-2 { margin-bottom: 8px; }
+    .text-xs { font-size: 11px; }
+    .text-muted { color: var(--muted); }
+    .text-emerald { color: #34d399; }
+    .text-amber { color: #fbbf24; }
+    .text-rose { color: #fb7185; }
+    .font-bold { font-weight: 700; }
+
+    /* Stat Tile */
+    .stat-tile {
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 10px 12px;
+    }
+    .stat-label { font-size: 11px; color: var(--muted); }
+    .stat-val { font-size: 18px; font-weight: 800; color: #fff; margin-top: 2px; }
+    .stat-sub { font-size: 10.5px; color: var(--emerald); margin-top: 2px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10.5px; font-weight: 700; padding: 3px 8px;
+      border-radius: 999px; letter-spacing: 0.2px;
+    }
+    .badge-emerald { background: var(--emerald-bg); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+    .badge-amber { background: var(--amber-bg); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+    .badge-rose { background: var(--rose-bg); color: #fb7185; border: 1px solid rgba(244,63,94,0.3); }
+    .badge-sky { background: var(--sky-bg); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.3); }
+    .badge-slate { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 10px; padding: 10px 14px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn:active { opacity: 0.85; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--emerald); color: #052e1c; }
+    .btn-secondary { background: #1e293b; color: #f1f5f9; border: 1px solid #334155; }
+    .btn-amber { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+    .btn-danger { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid rgba(244,63,94,0.4); }
+    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .pill-btn {
+      background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
+      border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .pill-btn.active { background: var(--emerald); color: #052e1c; border-color: var(--emerald); }
+
+    /* Inputs */
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%; background: var(--bg-elev); color: var(--text);
+      border: 1px solid var(--border-hi); border-radius: 9px;
+      padding: 9px 11px; font-size: 12.5px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--emerald); }
+    input[type="range"] { width: 100%; accent-color: var(--emerald); }
+    label.field-label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+
+    /* Progress Bar */
+    .prog-track { width: 100%; height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, #10b981, #34d399); border-radius: 999px; transition: width 0.2s; }
+
+    /* Exercise & Meal Rows */
+    .ex-row {
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-bottom: 10px;
+    }
+    .ex-row.done { border-color: rgba(16,185,129,0.5); background: rgba(16,185,129,0.05); }
+    .ex-row.modified { border-color: rgba(245,158,11,0.5); background: rgba(245,158,11,0.05); }
+    .ex-row.skipped { opacity: 0.72; }
+
+    .meal-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: 11px; padding: 11px; margin-bottom: 8px; cursor: pointer;
+    }
+    .meal-row.checked { border-color: rgba(16,185,129,0.5); background: rgba(16,185,129,0.06); }
+    .check-box {
+      width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0;
+      border: 2px solid #475569; display: flex; align-items: center; justify-content: center;
+      margin-top: 2px; font-size: 13px; font-weight: 900; color: #052e1c;
+    }
+    .meal-row.checked .check-box { background: var(--emerald); border-color: var(--emerald); }
+
+    /* 60-Day Plan Grid */
+    .plan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+    .plan-cell {
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px; cursor: pointer; text-align: left; color: var(--text);
+    }
+    .plan-cell.active-day { border-color: var(--sky); box-shadow: 0 0 0 1px var(--sky); }
+    .plan-cell.done-day { border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.05); }
+    .plan-cell.rest-day { background: #0c121e; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(0,0,0,0.82); backdrop-filter: blur(4px);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 16px; } }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border-hi);
+      border-radius: 18px 18px 0 0; width: 100%; max-width: 640px;
+      max-height: 90vh; display: flex; flex-direction: column; overflow: hidden;
+    }
+    @media (min-width: 640px) { .modal-box { border-radius: 16px; } }
+    .modal-head {
+      padding: 14px 16px; background: var(--bg-elev); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .modal-body { padding: 14px 16px; overflow-y: auto; font-size: 12.5px; }
+    .modal-body .sec {
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 9px;
+    }
+    .modal-body .sec h5 {
+      font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.4px;
+      color: var(--emerald); margin-bottom: 4px;
+    }
+    .modal-body ol, .modal-body ul { padding-left: 18px; }
+    .modal-body li { margin-bottom: 3px; color: #e2e8f0; }
+
+    /* AI Chat */
+    .chat-shell {
+      border: 1px solid var(--border-hi); border-radius: var(--radius);
+      display: flex; flex-direction: column; height: 460px; overflow: hidden;
+      background: var(--card); margin-bottom: 12px;
+    }
+    .chat-head {
+      padding: 10px 12px; border-bottom: 1px solid var(--border);
+      background: var(--bg-elev); display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .chat-chips {
+      display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px;
+      border-bottom: 1px solid var(--border); background: rgba(9,13,22,0.5);
+    }
+    .chip {
+      background: var(--card-2); color: #e2e8f0; border: 1px solid var(--border-hi);
+      border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 600;
+      white-space: nowrap; cursor: pointer;
+    }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .bubble { max-width: 88%; border-radius: 14px; padding: 10px 12px; font-size: 12.5px; line-height: 1.45; }
+    .bubble.user { align-self: flex-end; background: var(--emerald-d); color: #fff; border-bottom-right-radius: 4px; }
+    .bubble.ai {
+      align-self: flex-start; background: var(--bg-elev); border: 1px solid var(--border-hi);
+      color: #f1f5f9; border-bottom-left-radius: 4px;
+    }
+    .bubble-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid rgba(148,163,184,0.2);
+      font-size: 10px;
+    }
+    .bubble h4 { font-size: 13px; color: #34d399; margin: 5px 0 3px; }
+    .bubble .bullet { display: flex; gap: 6px; margin: 2px 0; }
+    .bubble .bullet span.dot { color: #10b981; font-weight: 900; }
+    .chat-compose {
+      display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--border); background: var(--bg-elev);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: 14px; right: 14px; left: 14px; z-index: 80;
+      max-width: 380px; margin: 0 auto;
+      background: #0f172a; border: 1px solid var(--emerald); color: #a7f3d0;
+      padding: 10px 14px; border-radius: 12px; font-size: 12px; font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5); text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <!-- Fatal Error Boundary Box -->
+  <div id="fatal-error" class="hidden" style="padding:24px;color:#fecdd3;background:#090d16;min-height:100vh;">
+    <h2 style="color:#f43f5e;margin-bottom:8px;">App Boot Error</h2>
+    <pre id="fatal-error-msg" style="background:#111827;border:1px solid #334155;padding:12px;border-radius:10px;overflow-x:auto;font-size:12px;color:#fbbf24;white-space:pre-wrap;margin-bottom:16px;"></pre>
+    <button class="btn btn-primary" onclick="try{localStorage.clear();}catch(e){}location.reload();">Clear Saved Data &amp; Reload</button>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">60D</div>
+        <div>
+          <h1>Police Bharti 60-Day Training Tracker</h1>
+          <p id="header-sub">Day 1 of 60</p>
+        </div>
+      </div>
+      <span class="badge badge-emerald" id="header-badge">Sequential</span>
+    </div>
+  </header>
+
+  <!-- Desktop Nav -->
+  <nav class="top-nav" id="top-nav"></nav>
+
+  <!-- Main Content -->
+  <main id="app-main"></main>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="bottom-nav" id="bottom-nav"></nav>
+
+  <!-- Modal Root -->
+  <div id="modal-root"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    function showFatalError(err) {
+      var box = document.getElementById('fatal-error');
+      var msg = document.getElementById('fatal-error-msg');
+      if (box && msg) {
+        msg.textContent = (err && err.stack) ? err.stack : String(err);
+        box.classList.remove('hidden');
+      }
+    }
+
+    window.onerror = function (message, source, lineno) {
+      showFatalError(String(message) + (lineno ? ' (line ' + lineno + ')' : ''));
+    };
+
+    try {
+      // =====================================================================
+      // 1. INLINE SVG ICONS (6 CLEAN TABS)
+      // =====================================================================
+      var ICONS = {
+        dashboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+        plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+        workout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+        exercises: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+        nutrition: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>',
+        coach: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><circle cx="8" cy="16" r="1"/><circle cx="16" cy="16" r="1"/></svg>'
+      };
+
+      var TABS = [
+        { id: 'dashboard', label: 'Dashboard', short: 'Home' },
+        { id: 'plan', label: '60-Day Plan', short: '60-Day' },
+        { id: 'workout', label: "Today's Workout", short: 'Workout' },
+        { id: 'exercises', label: 'Exercises', short: 'Library' },
+        { id: 'nutrition', label: 'Nutrition', short: 'Diet' },
+        { id: 'coach', label: 'AI Coach / Settings', short: 'AI / Set' }
+      ];
+
+      // =====================================================================
+      // 2. REUSABLE 24-EXERCISE LIBRARY (W1-W7, S1-S8, R1-R6, P1-P3)
+      // =====================================================================
+      var EXERCISES = {
+        W1: { id:'W1', cat:'Warm-up & Mobility', name:'Easy Jogging', purpose:'Raises heart rate and warms joints for mud-ground running.', start:'Stand tall on flat mud track, shoulders relaxed, elbows bent 90°.', steps:['Begin slow conversational jog.','Land softly on midfoot under hips.','Swing arms smoothly front-to-back.','Keep breathing calm and steady.'], posture:'Tall torso with slight forward lean from ankles.', breathing:'Rhythmic 3-step inhale, 3-step exhale.', rx:'5–8 min continuous easy pace', rest:'None (move directly to dynamic drills)', mistakes:['Starting too fast.','Heavy heel striking.'], safety:['Scan mud track for stones and potholes.','Wear shoes with decent grip.'], mod:'Alternate 1 min brisk walk + 1 min slow jog.' },
+        W2: { id:'W2', cat:'Warm-up & Mobility', name:'Leg Swings', purpose:'Dynamically mobilizes hips, hamstrings, and groin for full stride.', start:'Stand sideways lightly holding a wall or fence.', steps:['Swing outside leg forward and back 10–12 times.','Switch sides and repeat.','Face the support and swing each leg side-to-side 10–12 times.'], posture:'Tall chest, braced core, no lower-back rounding.', breathing:'Exhale on upward swing, inhale on return.', rx:'2 × 12 swings each leg', rest:'15–20 sec between legs', mistakes:['Forcing swings violently.','Twisting pelvis excessively.'], safety:['Only perform after 3–5 min W1 Easy Jogging.'], mod:'Keep swings knee-high with soft knee bend.' },
+        W3: { id:'W3', cat:'Warm-up & Mobility', name:'High Knees', purpose:'Activates hip flexors, calves, and fast ground contact.', start:'Stand tall at start of flat 20m mud lane.', steps:['Drive right knee to waist height while rising on left ball of foot.','Snap foot down under hips and switch rapidly.','Pump arms in sync with opposite legs.'], posture:'Vertical spine, never lean backward.', breathing:'Short rhythmic breaths matched to steps.', rx:'2–3 × 20m', rest:'30–45 sec walk-back', mistakes:['Leaning back to lift knees.','Landing on heels.'], safety:['Use level, stone-free ground.'], mod:'Perform brisk Marching High Knees.' },
+        W4: { id:'W4', cat:'Warm-up & Mobility', name:'A-Skips', purpose:'Trains elastic ankle stiffness and 100m knee-drive rhythm.', start:'Stand upright on flat 20m lane.', steps:['Small double-hop on left foot while driving right thigh parallel (toes up).','Paw right foot straight down under hips.','Switch rhythmically to left leg.'], posture:'Tall posture, toes pulled up at top.', breathing:'Relaxed rhythm matched to skips.', rx:'2–3 × 20m', rest:'40–45 sec walk-back', mistakes:['Dropping toes downward.','Rushing speed over rhythm.'], safety:['Avoid wet or loose gravel.'], mod:'Practice stationary A-March in place.' },
+        W5: { id:'W5', cat:'Warm-up & Mobility', name:'Walking Lunges', purpose:'Opens hip flexors and activates glutes with single-leg balance.', start:'Stand tall, feet hip-width apart.', steps:['Step forward into controlled lunge.','Lower until knees form ~90°, back knee hovering.','Drive through front midfoot into next step.'], posture:'Upright chest, front knee tracking over toes.', breathing:'Inhale lowering, exhale driving up.', rx:'2 × 10–12 steps total', rest:'30 sec between sets', mistakes:['Front knee caving inward.','Dropping back knee onto dirt.'], safety:['Check path for sharp stones.'], mod:'Perform shallow half-depth steps.' },
+        W6: { id:'W6', cat:'Warm-up & Mobility', name:'Ankle Mobility', purpose:'Improves ankle dorsiflexion and prevents sprains on uneven dirt.', start:'Half-kneeling with front heel flat on ground.', steps:['Keep front heel glued down.','Drive knee forward over toes gently, hold 2 sec.','Complete 10 pulses + 10 ankle circles each way.'], posture:'Upright torso, zero heel lift.', breathing:'Slow, steady breathing.', rx:'2 × 10 pulses + 10 circles/ankle', rest:'15 sec between sides', mistakes:['Heel popping off ground.','Bouncing hard into pain.'], safety:['Pad kneeling knee on rough dirt.'], mod:'Perform seated ankle circles and calf stretches.' },
+        W7: { id:'W7', cat:'Warm-up & Mobility', name:'Relaxed Strides', purpose:'Rehearses smooth 75–85% sprint form before fast intervals or sprints.', start:'Flat 60–80m mud straightaway.', steps:['Accelerate smoothly over 20m to ~80%.','Hold relaxed floating form for 30–40m.','Decelerate smoothly over final 15–20m.'], posture:'Tall, relaxed face and shoulders.', breathing:'Easy unrestricted breathing.', rx:'3–4 × 60–80m at 75–85%', rest:'60–90 sec walk-back', mistakes:['Turning into 100% all-out sprints.','Braking sharply at finish.'], safety:['Verify lane is dry and clear.'], mod:'Run 40–50m at 70% pace.' },
+
+        S1: { id:'S1', cat:'Strength & Core', name:'Bodyweight Squats', purpose:'Builds quad/glute power for 100m start, 1600m stamina, and shot put leg drive.', start:'Feet slightly wider than shoulders, toes out 10–15°.', steps:['Push hips back and bend knees together.','Lower smoothly until thighs are parallel.','Drive through full foot to stand and squeeze glutes.'], posture:'Proud chest, neutral back, knees over toes.', breathing:'Inhale down, exhale pushing up.', rx:'3 × 12–15 reps', rest:'60 sec', mistakes:['Knees caving inward.','Heels lifting off dirt.'], safety:['Use level dirt ground.'], mod:'Squat to a sturdy bench or half-depth.' },
+        S2: { id:'S2', cat:'Strength & Core', name:'Reverse Lunges', purpose:'Builds unilateral leg strength and knee-friendly hip stability.', start:'Stand tall, feet hip-width apart.', steps:['Step one foot backward onto ball of foot.','Lower hips straight down to ~90° knees.','Drive through front leg back to standing.'], posture:'Upright torso, front shin vertical.', breathing:'Inhale stepping back, exhale rising.', rx:'3 × 10/leg', rest:'60 sec', mistakes:['Narrow tightrope stance.','Pushing off back toes.'], safety:['Check ground behind you before stepping.'], mod:'Hold a pole/wall lightly for balance.' },
+        S3: { id:'S3', cat:'Strength & Core', name:'Glute Bridges', purpose:'Strengthens glutes and hamstrings to prevent sprint strains.', start:'Lie on back on mat/cloth, knees bent 90°, feet flat.', steps:['Drive through heels to lift hips straight up.','Squeeze glutes hard for 2 sec at top.','Lower slowly over 2–3 sec.'], posture:'Straight knee-hip-shoulder line, no over-arching.', breathing:'Exhale up, inhale down.', rx:'3 × 15 reps (2s hold)', rest:'45–60 sec', mistakes:['Arching lower back.','Feet too far from glutes.'], safety:['Use cloth/mat on dirt.'], mod:'1-sec hold, smaller lift.' },
+        S4: { id:'S4', cat:'Strength & Core', name:'Calf Raises', purpose:'Fortifies calf and Achilles tendon to prevent shin splints.', start:'Stand flat or on low stable edge, light wall support.', steps:['Rise high onto balls of feet.','Pause 1–2 sec at top.','Lower heels slowly over 3 full sec.'], posture:'Vertical body, neutral ankles.', breathing:'Exhale up, inhale down.', rx:'3 × 15–20 reps', rest:'45 sec', mistakes:['Bouncing with momentum.','Rolling onto outer ankles.'], safety:['Stop if sharp Achilles pain occurs.'], mod:'2 × 12 with two-hand wall support.' },
+        S5: { id:'S5', cat:'Strength & Core', name:'Push-ups', purpose:'Upper-body pressing power directly supporting 7.50 kg shot put.', start:'High plank, hands slightly wider than shoulders.', steps:['Brace abs/glutes in straight line.','Lower chest with elbows at ~45°.','Press ground away forcefully to full extension.'], posture:'Straight head-to-heel plank line.', breathing:'Inhale down, exhale pushing up.', rx:'3 × 10–15 reps', rest:'60–75 sec', mistakes:['Hips sagging.','Elbows flaring wide 90°.'], safety:['Clear pebbles under palms.'], mod:'Incline push-ups on bench or knee push-ups.' },
+        S6: { id:'S6', cat:'Strength & Core', name:'Plank', purpose:'Anti-extension core stability for late-race posture and shot put transfer.', start:'Forearms on mat, elbows under shoulders, toes tucked.', steps:['Lift knees/hips to rigid straight line.','Squeeze glutes and pull elbows slightly toward toes.','Hold cleanly without sagging.'], posture:'Neutral neck, ribs tucked, flat back.', breathing:'Steady breathing, never hold breath.', rx:'3 × 30–45 sec', rest:'45 sec', mistakes:['Lower back dipping.','Hips piked high.'], safety:['Stop if lower-back strain appears.'], mod:'Perform from knees.' },
+        S7: { id:'S7', cat:'Strength & Core', name:'Side Plank', purpose:'Lateral core and hip stability for running and rotational throws.', start:'Side-lying, elbow directly under shoulder, legs stacked.', steps:['Lift hips into straight diagonal line.','Keep top hip stacked vertically.','Hold and repeat on other side.'], posture:'Open chest, straight head-to-ankle line.', breathing:'Smooth steady breaths.', rx:'2–3 × 25–30 sec/side', rest:'30–45 sec', mistakes:['Elbow too far from shoulder.','Hips sagging down.'], safety:['Pad elbow on dirt.'], mod:'Bend knees 90° and lift from knees.' },
+        S8: { id:'S8', cat:'Strength & Core', name:'Bird Dog', purpose:'Cross-body lumbar stability and hip-shoulder coordination.', start:'Hands and knees tabletop on mat.', steps:['Brace core to keep back flat.','Extend right arm forward and left leg back.','Hold 2 sec, return slowly, switch sides.'], posture:'Level pelvis, eyes looking down.', breathing:'Exhale extending, inhale returning.', rx:'3 × 8–10/side', rest:'30–45 sec', mistakes:['Kicking leg high and arching back.','Rushing reps.'], safety:['Pad knees on rough ground.'], mod:'Extend only one leg at a time.' },
+
+        R1: { id:'R1', cat:'Running', name:'Easy Conversational Running', purpose:'Builds aerobic base and capillary density without excess fatigue.', start:'After W1–W6 warm-up on flat loop or road edge.', steps:['Hold easy RPE 3–4 pace (can speak full sentences).','Quiet midfoot landings at ~165–175 spm.','Slow down final 2 min into cooldown walk.'], posture:'Tall spine, relaxed shoulders and jaw.', breathing:'Easy rhythmic deep breathing.', rx:'20–35 min continuous (RPE 3–4)', rest:'5 min walk & stretch after', mistakes:['Running easy days too fast.','Racing partners.'], safety:['Watch for ruts/traffic. Hydrate well.'], mod:'4 min easy jog + 1 min brisk walk.' },
+        R2: { id:'R2', cat:'Running', name:'400m Intervals', purpose:'Builds 1600m race pace, VO2 max, and lactate tolerance.', start:'400m line on measured mud track after full warm-up.', steps:['Accelerate smoothly over 30m to target pace (RPE 7–8).','Hold even pace across the full lap.','Walk/jog slowly during rest recovery.'], posture:'Strong upright torso, relaxed hands.', breathing:'Forceful 2-2 rhythmic breathing.', rx:'4–6 × 400m (RPE 7–8)', rest:'90–120 sec walk/jog', mistakes:['First rep way too fast.','Stopping still right after finishing.'], safety:['Check curves for loose dirt.'], mod:'3–4 × 400m at RPE 6–7 with 2 min rest.' },
+        R3: { id:'R3', cat:'Running', name:'600m Intervals', purpose:'Builds middle-distance stamina for laps 2–3 of 1600m.', start:'Measured mud track after W1–W7 warm-up.', steps:['Settle slightly slower than 400m interval pace (RPE 7–8).','Hold tall form past 400m into final 200m.','Walk slowly for full recovery.'], posture:'High hips, steady arm drive.', breathing:'Deep rhythmic exhale on effort.', rx:'3–4 × 600m (RPE 7–8)', rest:'2–2.5 min walk recovery', mistakes:['Sprinting start and fading hard.','Cutting rest short.'], safety:['Avoid sharp leans on damp curves.'], mod:'500m reps or 3 × 600m at RPE 6–7.' },
+        R4: { id:'R4', cat:'Running', name:'200m Repetitions', purpose:'Improves speed endurance and closing kick for 100m & 1600m.', start:'200m mark after dynamic warm-up & strides.', steps:['Build smoothly over 40m to 85–90% speed.','Hold elastic, relaxed form to finish.','Decelerate smoothly over 25–30m.'], posture:'High hips, elbows straight back.', breathing:'Fast rhythmic, relaxed jaw.', rx:'4–6 × 200m at 85–90%', rest:'90–120 sec walk-back', mistakes:['Straining neck/shoulders.','Overstriding when tired.'], safety:['Dry firm mud traction required.'], mod:'150m reps at 80% with 2 min rest.' },
+        R5: { id:'R5', cat:'Running', name:'Sprint Acceleration', purpose:'Develops explosive 0–30m drive phase for the 100m sprint.', start:'2-point standing start, knees bent, torso leaned ~45°.', steps:['Push ground backward aggressively first step.','Stay low 10–15m, gradually rise tall by 30m.','Pump arms cheek-to-hip pocket.'], posture:'Straight back-heel-to-head drive line.', breathing:'Short brace first 3 steps, then forceful exhales.', rx:'4–6 × 30–40m (RPE 8)', rest:'2 min full walk-back', mistakes:['Popping upright on step 1.','Short rest periods.'], safety:['NEVER sprint start on wet, slippery, or uneven mud!'], mod:'20m falling starts at 80%.' },
+        R6: { id:'R6', cat:'Running', name:'Short Sprint', purpose:'Trains top-end velocity mechanics for 100m Bharti test.', start:'Clear, dry 60–80m mud straightaway.', steps:['Drive 0–30m into upright top-speed sprinting.','Step down sharply under hips with relaxed shoulders.','Run past finish line before slowing smoothly.'], posture:'Tall torso, dorsiflexed ankles, unclenched hands.', breathing:'Smooth powerful exhalations.', rx:'3–4 × 60–80m at 90–95%', rest:'2.5–3 min full rest', mistakes:['Clenching face/shoulders.','Overstriding in front of hips.'], safety:['If mud is wet/uneven, replace with W7 Strides.'], mod:'50m at 85% with 3 min rest.' },
+
+        P1: { id:'P1', cat:'Shot Put (7.50 kg)', name:'Shot Put Grip and Starting Position', purpose:'Sets safe neck-tucked grip to transfer leg/hip power without elbow injury.', start:'Standing in throwing area holding 7.50 kg shot.', steps:['Rest shot on base of middle 3 fingers (not palm).','Press shot firmly into neck hollow under jaw/ear.','Raise throwing elbow ~45° out; load 70% weight on back leg.'], posture:'Sideways half-squat athletic stance, off-arm balanced.', breathing:'Deep inhale while loading back hip.', rx:'3–4 × 5 dry holds/setups', rest:'30–45 sec', mistakes:['Shot drifting away from neck.','Dropping elbow to ribs.'], safety:['COACH SUPERVISION RECOMMENDED for 7.50 kg shot. Keep hands dry.'], mod:'Practice grip with lighter 4–5 kg shot.' },
+        P2: { id:'P2', cat:'Shot Put (7.50 kg)', name:'Shot Put Footwork and Balance', purpose:'Trains lower-body hip drive and front-leg block stability.', start:'Power position sideways to sector, knees bent.', steps:['Pivot back foot, driving back knee & hip forward first.','Keep shoulders slightly closed as hips open.','Brace straight against front left leg ("block") and stop.'], posture:'Chin-knee-toe alignment over back leg.', breathing:'Sharp exhale as hips drive forward.', rx:'3 × 6 shadow drills', rest:'45 sec', mistakes:['Upper body spinning before hips.','Front knee collapsing.'], safety:['Ensure circle is dry and stone-free. Coach supervision advised.'], mod:'Perform empty-handed first until balanced.' },
+        P3: { id:'P3', cat:'Shot Put (7.50 kg)', name:'Controlled Technical Throws', purpose:'Combines leg drive, hip block, and ~40° punch for 7.50 kg distance.', start:'Power position with shot tucked under jaw and clear sector.', steps:['Load back leg cleanly.','Drive back hip forward (P2), lift chest toward ~40° angle.','Punch arm straight out, finishing thumb-down flick.'], posture:'Eyes looking ~40° upward at release.', breathing:'Explosive forceful exhale at release.', rx:'6–10 throws at 80–90%', rest:'60–90 sec/throw', mistakes:['Dropping elbow (cricket-ball throw).','Flat <25° launch angle.'], safety:['MANDATORY: Verify ZERO people in sector! Coach supervision strongly recommended.'], mod:'Lighter ball or 60–70% technical puts.' }
+      };
+
+      // =====================================================================
+      // 3. COMPLETE 60-DAY WEEK A / WEEK B SCHEDULE (NO FIXED CALENDAR DATES)
+      // =====================================================================
+      var PHASES = [
+        { week: 1, name: 'Foundation A', variant: 'A', start: 1, end: 7 },
+        { week: 2, name: 'Foundation B', variant: 'B', start: 8, end: 14 },
+        { week: 3, name: 'Development A', variant: 'A', start: 15, end: 21 },
+        { week: 4, name: 'Development B', variant: 'B', start: 22, end: 28 },
+        { week: 5, name: 'Performance A', variant: 'A', start: 29, end: 35 },
+        { week: 6, name: 'Performance B', variant: 'B', start: 36, end: 42 },
+        { week: 7, name: 'Event Prep A', variant: 'A', start: 43, end: 49 },
+        { week: 8, name: 'Sharpening B', variant: 'B', start: 50, end: 56 },
+        { week: 9, name: 'Taper & Assessment', variant: 'TAPER', start: 57, end: 60 }
+      ];
+
+      function buildSchedule() {
+        var list = [];
+        for (var d = 1; d <= 60; d++) {
+          var ph = PHASES.find(function (p) { return d >= p.start && d <= p.end; }) || PHASES[8];
+          var slot = ((d - 1) % 7) + 1; // 1=Mon focus .. 7=Sun Rest
+          var tier = Math.min(4, Math.ceil(ph.week / 2));
+          var isA = ph.variant === 'A';
+          var s;
+
+          if (d === 57) {
+            s = { title: 'Taper: Easy Run + 3 Strides', cat: 'Taper', rpe: '3–4', dur: '30 min', warmup: 'W1 5m jog, W2 Leg Swings, W6 Ankle Mobility', cooldown: '5m walk & gentle calf stretch', warn: 'Keep strides easy (75%) on dry mud.', exercises: [{ exId: 'R1', rx: '15–20 min easy conversational jog', rest: 'Continuous' }, { exId: 'W7', rx: '3 relaxed strides × 60m', rest: '90s walk' }] };
+          } else if (d === 58) {
+            s = { title: 'Taper: Shot Put Technical Rehearsal', cat: 'Taper', rpe: '4–5', dur: '35 min', warmup: 'W1 5m jog, shoulder mobility', cooldown: '5m walk & shoulder stretch', warn: 'Wipe 7.50 kg shot dry; smooth 40° release.', exercises: [{ exId: 'P1', rx: '2 × 4 grip & stance checks', rest: '45s' }, { exId: 'P2', rx: '2 × 4 footwork drills', rest: '45s' }, { exId: 'P3', rx: '5–6 controlled technical throws', rest: '90s/throw' }] };
+          } else if (d === 59) {
+            s = { title: 'Taper: Recovery & Mobility', cat: 'Recovery', rpe: '1–2', dur: '20 min', warmup: '3m relaxed walking', cooldown: '10m relaxation & hydration', warn: 'Zero high-impact running or throwing today.', exercises: [{ exId: 'W2', rx: '2 × 10 gentle leg swings/leg', rest: '20s' }, { exId: 'W5', rx: '1 × 8 slow shallow lunges', rest: '30s' }, { exId: 'W6', rx: '2 × 10 ankle pulses', rest: '15s' }] };
+          } else if (d === 60) {
+            s = { title: 'Day 60: Final Bharti Assessment', cat: 'Assessment', rpe: '8–9', dur: '60–90 min (Split)', warmup: 'W1 6m jog, W2–W4 drills, W7 3 strides', cooldown: '10m walk, full stretch & electrolytes', warn: 'RECOMMENDED: 100m & Shot Put in morning, 1600m in evening for best recovery.', exercises: [{ exId: 'R6', rx: '100m Sprint Time Trial (1–2 attempts)', rest: '8m full rest' }, { exId: 'P3', rx: '7.50 kg Shot Put (3 measured throws)', rest: '2m/throw' }, { exId: 'R1', rx: '1600m Time Trial (4 laps)', rest: 'Cooldown walk' }] };
+          } else if (slot === 1) {
+            s = { title: 'Strength + Easy Running (' + ph.name + ')', cat: 'Mon: Strength + Run', rpe: tier <= 2 ? '4–5' : '5–6', dur: '50–55 min', warmup: 'W1 5m jog, W2 Leg Swings, W6 Ankle Mobility', cooldown: '5m walk & lower-body stretch', warn: 'Soft midfoot landings on mud ground.', exercises: [{ exId: 'R1', rx: (tier === 1 ? '20m' : tier === 2 ? '25m' : '28m') + ' easy conversational run', rest: '3m water break' }, { exId: 'S1', rx: (tier <= 2 ? '3×12–15' : '4×15') + ' bodyweight squats', rest: '60s' }, { exId: 'S2', rx: '3×10/leg reverse lunges', rest: '60s' }, { exId: 'S3', rx: '3×15 glute bridges (2s hold)', rest: '45s' }, { exId: 'S4', rx: '3×18 calf raises', rest: '45s' }, { exId: 'S6', rx: '3×35–45s plank', rest: '45s' }] };
+          } else if (slot === 2) {
+            if (isA) {
+              s = { title: '1600m Intervals: 400m Repeats (' + ph.name + ')', cat: 'Tue: 1600m Intervals', rpe: '7–8', dur: '50 min', warmup: 'W1 6m jog, W2–W4 drills, W7 3×60m strides', cooldown: '6m slow walk & stretch', warn: 'Check mud track corners for loose dirt.', exercises: [{ exId: 'W7', rx: '3 × 60m build-up strides (80%)', rest: '60s walk' }, { exId: 'R2', rx: (tier === 1 ? '4' : tier === 2 ? '5' : tier === 3 ? '6' : '5') + ' × 400m (RPE 7–8)', rest: '90–120s walk/jog' }] };
+            } else {
+              s = { title: '1600m Stamina: 600m + 200m (' + ph.name + ')', cat: 'Tue: 1600m Endurance', rpe: '7–8', dur: '55 min', warmup: 'W1 6m jog, W2–W4 drills, W7 3×60m strides', cooldown: '6m walk & stretch', warn: 'Pace 600m evenly; save kick for 200m.', exercises: [{ exId: 'R3', rx: (tier === 3 ? '4' : '3') + ' × 600m (RPE 7–8)', rest: '2.5m walk' }, { exId: 'R4', rx: (tier <= 2 ? '2' : '3') + ' × 200m (85%)', rest: '90s walk' }] };
+            }
+          } else if (slot === 3) {
+            s = { title: 'Active Recovery & Mobility (' + ph.name + ')', cat: 'Wed: Recovery', rpe: '2–3', dur: '35 min', warmup: '3m easy walk', cooldown: '5m nasal breathing', warn: 'Keep effort strictly light (RPE 2–3).', exercises: [{ exId: 'W1', rx: '12–15 min very easy jog', rest: 'None' }, { exId: 'W2', rx: '2 × 12 leg swings/leg', rest: '20s' }, { exId: 'W5', rx: '2 × 10 walking lunges', rest: '30s' }, { exId: 'W6', rx: '2 × 10 ankle pulses', rest: '15s' }, { exId: 'S8', rx: '3 × 8 bird dogs/side', rest: '30s' }, { exId: 'S7', rx: '2 × 25s side plank/side', rest: '30s' }] };
+          } else if (slot === 4) {
+            s = { title: '100m Sprint + Shot Put (' + ph.name + ')', cat: 'Thu: Sprint + Shot', rpe: '7–8', dur: '60 min', warmup: 'W1 5m jog, W2–W5 drills, W7 3×50m strides', cooldown: '5m walk, hamstring & shoulder stretch', warn: 'MUD SAFETY: Replace R5/R6 sprints with W7 Strides if ground is wet/slippery.', exercises: [{ exId: 'R5', rx: (tier <= 2 ? '4×30m' : '5×40m') + ' sprint accelerations', rest: '2m walk-back' }, { exId: isA ? 'R6' : 'R4', rx: isA ? (tier <= 2 ? '3×60m' : '4×80m') + ' short sprints' : '4 × 150–200m crisp reps', rest: '2.5–3m rest' }, { exId: 'P1', rx: '2 × 5 grip & stance checks', rest: '45s' }, { exId: 'P2', rx: '2 × 5 footwork drills', rest: '45s' }, { exId: 'P3', rx: (tier === 1 ? '6' : '8') + ' controlled technical throws', rest: '90s/throw' }] };
+          } else if (slot === 5) {
+            s = { title: 'Aerobic Endurance + Core (' + ph.name + ')', cat: 'Fri: Aerobic Run', rpe: '5–6', dur: '50 min', warmup: 'W1 4m jog, W2 + W6 mobility', cooldown: '5m walk & stretch', warn: 'Keep running conversational to stay fresh for Shot Put.', exercises: [{ exId: 'R1', rx: (tier === 1 ? '25m' : tier === 2 ? '30m' : '35m') + ' steady easy run (RPE 4)', rest: '3m break' }, { exId: 'S3', rx: '3 × 15 glute bridges', rest: '45s' }, { exId: 'S5', rx: '3 × 10–14 push-ups', rest: '60s' }, { exId: 'S6', rx: '3 × 35–45s plank', rest: '45s' }, { exId: 'S8', rx: '3 × 10 bird dogs/side', rest: '30s' }] };
+          } else if (slot === 6) {
+            s = { title: 'Shot Put + Upper-Body/Core (' + ph.name + ')', cat: 'Sat: Shot + Core', rpe: '6–7', dur: '55 min', warmup: 'W1 5m jog, arm circles, W5 2×8 lunges', cooldown: '5m walk, chest/triceps stretch', warn: 'Verify sector is completely empty before throwing 7.50 kg shot.', exercises: [{ exId: 'P1', rx: '3 × 4 grip & stance checks', rest: '30s' }, { exId: 'P2', rx: '3 × 5 hip-block footwork drills', rest: '45s' }, { exId: 'P3', rx: (tier <= 2 ? '6–8' : '8–10') + ' technical throws (7.50 kg)', rest: '90s/throw' }, { exId: 'S5', rx: '3 × 12–15 push-ups', rest: '60s' }, { exId: 'S1', rx: '3 × 12 crisp squats', rest: '60s' }, { exId: 'S7', rx: '3 × 30s side plank/side', rest: '30s' }, { exId: 'S6', rx: '2 × 45s plank', rest: '45s' }] };
+          } else {
+            s = { title: 'Complete Rest (' + ph.name + ')', cat: 'Sun: Rest', rpe: '1', dur: 'Rest Day', warmup: 'No structured workout', cooldown: 'Optional 10m walk & 8–9h sleep', warn: 'Rest is when muscles and tendons adapt stronger.', exercises: [] };
+          }
+
+          list.push({ day: d, week: ph.week, phase: ph.name, variant: ph.variant, title: s.title, cat: s.cat, rpe: s.rpe, dur: s.dur, warmup: s.warmup, cooldown: s.cooldown, warn: s.warn, exercises: s.exercises });
+        }
+        return list;
+      }
+
+      var SCHEDULE = buildSchedule();
+
+      // =====================================================================
+      // 4. AFFORDABLE INDIAN NUTRITION PLAN (2600 KCAL / 115G PROTEIN)
+      // =====================================================================
+      var MEALS = [
+        { id: 'm1', time: '5:30 AM', name: 'Pre-Ground Meal', items: '1 banana + 30g soaked kala chana + 5 peanuts + 300ml water', kcal: 240, p: 8, c: 42, f: 5 },
+        { id: 'm2', time: '8:15 AM', name: 'Breakfast', items: '3 boiled eggs (or 50g soy chunks bhurji) + poha/upma with peanuts + 250ml milk', kcal: 560, p: 29, c: 64, f: 19 },
+        { id: 'm3', time: '11:00 AM', name: 'Mid-Morning Snack', items: '200g curd (dahi) + 1 seasonal fruit + 20g roasted chana', kcal: 260, p: 12, c: 38, f: 6 },
+        { id: 'm4', time: '1:30 PM', name: 'Lunch', items: '3 chapatis + 1 cup rice + thick tur/moong dal + seasonal sabzi + salad', kcal: 680, p: 23, c: 112, f: 14 },
+        { id: 'm5', time: '5:00 PM', name: 'Evening Snack', items: '40g boiled soy chunks chaat OR 2 boiled eggs + 25g roasted peanuts', kcal: 310, p: 22, c: 22, f: 13 },
+        { id: 'm6', time: '8:15 PM', name: 'Dinner', items: '2–3 chapatis + matki/moong usal OR 75g paneer bhurji + sabzi', kcal: 440, p: 16, c: 52, f: 11 },
+        { id: 'm7', time: '10:00 PM', name: 'Optional Bedtime Milk', items: '200ml warm toned milk with turmeric (haldi)', kcal: 130, p: 7, c: 10, f: 6 }
+      ];
+
+      // =====================================================================
+      // 5. STATE, LOCALSTORAGE & SEQUENTIAL DAY HELPERS
+      // =====================================================================
+      var STATE_KEY = 'pb60_seq_state_v1';
+      var AI_KEY = 'pb60_ai_settings_v1';
+      var CHAT_KEY = 'pb60_ai_chat_v1';
+
+      function pad2(n) { return String(n).padStart(2, '0'); }
+      function getDeviceISO() {
+        var now = new Date();
+        return now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+      }
+      function fmtDate(iso) {
+        if (!iso) return '';
+        var p = iso.split('-').map(Number);
+        var dt = new Date(p[0], p[1] - 1, p[2], 12, 0, 0);
+        return dt.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      }
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+      }
+
+      var DEFAULT_STATE = {
+        currentDay: 1,
+        lastActiveDate: getDeviceISO(),
+        dayStatus: {},      // { 1: { status: 'completed'|'skipped', date: 'YYYY-MM-DD' } }
+        workoutLogs: {},    // { 1: { ex: { 0: { status, actual, notes } }, restDone: false } }
+        readinessLogs: {},  // { 'YYYY-MM-DD': { sleepQ, energy, soreness, symptoms:[], waterL, sleepH, status } }
+        nutritionLogs: {}   // { 'YYYY-MM-DD': { checked: [] } }
+      };
+
+      var DEFAULT_AI = {
+        apiKey: '',
+        model: 'gemini-3.5-flash-lite',
+        enabled: true,
+        offlineOnly: false,
+        lastSuccess: null,
+        lastError: null,
+        requestCount: 0
+      };
+
+      function loadJSON(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          return Object.assign({}, fallback, JSON.parse(raw));
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      var state = loadJSON(STATE_KEY, JSON.parse(JSON.stringify(DEFAULT_STATE)));
+      if (!state.dayStatus || typeof state.dayStatus !== 'object') state.dayStatus = {};
+      if (!state.workoutLogs || typeof state.workoutLogs !== 'object') state.workoutLogs = {};
+      if (!state.readinessLogs || typeof state.readinessLogs !== 'object') state.readinessLogs = {};
+      if (!state.nutritionLogs || typeof state.nutritionLogs !== 'object') state.nutritionLogs = {};
+      if (!state.lastActiveDate) state.lastActiveDate = getDeviceISO();
+      state.currentDay = Math.max(1, Math.min(60, Number(state.currentDay) || 1));
+
+      var aiCfg = loadJSON(AI_KEY, JSON.parse(JSON.stringify(DEFAULT_AI)));
+      var chatMsgs = (function () {
+        try {
+          var r = localStorage.getItem(CHAT_KEY);
+          if (r) {
+            var arr = JSON.parse(r);
+            if (Array.isArray(arr) && arr.length) return arr;
+          }
+        } catch (e) {}
+        return [{
+          id: 'welcome',
+          role: 'assistant',
+          mode: 'offline',
+          ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          text: "# Welcome to SHADOW AI Coach\nI am grounded directly in your local **Police Bharti 60-Day Training Tracker** data.\n- Ask about **today's workout**, **readiness**, **Indian diet totals**, or **progress**.\n- Add your Gemini API key below for live online coaching anytime."
+        }];
+      })();
+
+      var ui = {
+        tab: 'dashboard',
+        viewDay: state.currentDay,
+        planPhase: 'All',
+        libCat: 'All',
+        libQuery: '',
+        showKey: false,
+        chatLoading: false,
+        aiTesting: false,
+        aiTestResult: null
+      };
+
+      function saveState() { try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {} }
+      function saveAI() { try { localStorage.setItem(AI_KEY, JSON.stringify(aiCfg)); } catch (e) {} }
+      function saveChat() { try { localStorage.setItem(CHAT_KEY, JSON.stringify(chatMsgs.slice(-40))); } catch (e) {} }
+
+      var toastTimer = null;
+      function toast(msg) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2600);
+      }
+
+      function getDayCompletion(dayNum) {
+        var plan = SCHEDULE[dayNum - 1];
+        if (!plan) return 0;
+        var log = state.workoutLogs[dayNum] || {};
+        if (plan.exercises.length === 0) return log.restDone ? 100 : 0;
+        var exMap = log.ex || {};
+        var done = 0;
+        plan.exercises.forEach(function (_, idx) {
+          var st = exMap[idx] && exMap[idx].status;
+          if (st === 'done' || st === 'modified') done += 1;
+          else if (st === 'skipped') done += 0.5;
+        });
+        return Math.round((done / plan.exercises.length) * 100);
+      }
+
+      function isDayFinished(dayNum) {
+        var entry = state.dayStatus[dayNum];
+        return !!(entry && (entry.status === 'completed' || entry.status === 'skipped'));
+      }
+
+      function completeCurrentDay(dayNum) {
+        var todayISO = getDeviceISO();
+        state.dayStatus[dayNum] = { status: 'completed', date: todayISO };
+        if (dayNum < 60) {
+          state.currentDay = dayNum + 1;
+          ui.viewDay = state.currentDay;
+        } else {
+          state.currentDay = 60;
+          ui.viewDay = 60;
+        }
+        state.lastActiveDate = todayISO;
+        saveState();
+        toast(dayNum < 60 ? ('Day ' + dayNum + ' completed! Day ' + state.currentDay + ' unlocked.') : 'Final Day 60 completed! Congratulations!');
+        render();
+        window.scrollTo(0, 0);
+      }
+
+      function skipCurrentDay(dayNum) {
+        var todayISO = getDeviceISO();
+        state.dayStatus[dayNum] = { status: 'skipped', date: todayISO };
+        if (dayNum < 60) {
+          state.currentDay = dayNum + 1;
+          ui.viewDay = state.currentDay;
+        }
+        state.lastActiveDate = todayISO;
+        saveState();
+        toast('Day ' + dayNum + ' skipped. Day ' + state.currentDay + ' is now active!');
+        render();
+        window.scrollTo(0, 0);
+      }
+
+      function getReadiness(iso) {
+        return state.readinessLogs[iso] || { sleepQ: 4, energy: 4, soreness: 2, symptoms: [], sleepH: 7.5, waterL: 1.5, status: 'green' };
+      }
+
+      function calcReadinessStatus(r) {
+        if (r.symptoms && r.symptoms.length > 0) return 'red';
+        var avg = (Number(r.sleepQ) + Number(r.energy) + (6 - Number(r.soreness))) / 3;
+        if (avg < 2.2) return 'red';
+        if (avg < 3.4) return 'yellow';
+        return 'green';
+      }
+
+      function getMacros(iso) {
+        var checked = (state.nutritionLogs[iso] && state.nutritionLogs[iso].checked) || [];
+        return MEALS.reduce(function (acc, m) {
+          if (checked.indexOf(m.id) !== -1) {
+            acc.kcal += m.kcal; acc.p += m.p; acc.c += m.c; acc.f += m.f; acc.count += 1;
+          }
+          return acc;
+        }, { kcal: 0, p: 0, c: 0, f: 0, count: 0 });
+      }
+
+      // =====================================================================
+      // 6. AI COACH (GROUNDED CONTEXT, FORMATTER, OFFLINE ENGINE, GEMINI API)
+      // =====================================================================
+      function inlineMarkdown(s) {
+        return s
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/__(.+?)__/g, '<u>$1</u>')
+          .replace(/(^|[^\*])\*([^\*\n]+?)\*([^\*]|$)/g, '$1<em>$2</em>$3');
+      }
+
+      function formatAIReply(text) {
+        if (!text) return '';
+        var safe = esc(text);
+        return safe.split('\n').map(function (raw) {
+          var line = raw.trim();
+          if (!line) return '<div style="height:4px;"></div>';
+          var h = line.match(/^#{1,3}\s+(.+)$/);
+          if (h) return '<h4>' + inlineMarkdown(h[1]) + '</h4>';
+          var b = line.match(/^[-*]\s+(.+)$/);
+          if (b) return '<div class="bullet"><span class="dot">•</span><span>' + inlineMarkdown(b[1]) + '</span></div>';
+          return '<p style="margin:2px 0;">' + inlineMarkdown(line) + '</p>';
+        }).join('');
+      }
+
+      function buildLocalContext() {
+        var iso = getDeviceISO();
+        var plan = SCHEDULE[state.currentDay - 1];
+        var r = getReadiness(iso);
+        var m = getMacros(iso);
+        var completedCount = 0;
+        var skippedCount = 0;
+        Object.keys(state.dayStatus).forEach(function (k) {
+          if (state.dayStatus[k].status === 'completed') completedCount++;
+          if (state.dayStatus[k].status === 'skipped') skippedCount++;
+        });
+        return {
+          todayDate: iso,
+          currentDay: state.currentDay,
+          currentWeek: plan.week,
+          currentPhase: plan.phase,
+          completedDays: completedCount,
+          skippedDays: skippedCount,
+          todayWorkout: {
+            title: plan.title,
+            rpe: plan.rpe,
+            duration: plan.dur,
+            completionPct: getDayCompletion(state.currentDay),
+            exercises: plan.exercises.map(function (item, idx) {
+              var st = (state.workoutLogs[state.currentDay] && state.workoutLogs[state.currentDay].ex && state.workoutLogs[state.currentDay].ex[idx] && state.workoutLogs[state.currentDay].ex[idx].status) || 'pending';
+              return { id: item.exId, name: EXERCISES[item.exId].name, rx: item.rx, status: st };
+            })
+          },
+          readiness: r,
+          nutrition: { mealsChecked: m.count + '/' + MEALS.length, kcal: m.kcal, protein: m.p, carbs: m.c, fat: m.f }
+        };
+      }
+
+      function buildOfflineCoachReply(question, ctx) {
+        var q = String(question || '').toLowerCase();
+        var out = [];
+        if (q.indexOf('workout') !== -1 || q.indexOf('today') !== -1 || q.indexOf('plan') !== -1) {
+          out.push('# Day ' + ctx.currentDay + ' of 60: ' + ctx.todayWorkout.title);
+          out.push('**Phase:** Week ' + ctx.currentWeek + ' (' + ctx.currentPhase + ') | **RPE:** ' + ctx.todayWorkout.rpe + ' | **Done:** ' + ctx.todayWorkout.completionPct + '%');
+          if (ctx.todayWorkout.exercises.length === 0) {
+            out.push('- Today is **Complete Rest**. Sleep 8+ hrs, hit 3.5L water, and complete your protein meals.');
+          } else {
+            ctx.todayWorkout.exercises.forEach(function (ex) {
+              out.push('- **' + ex.id + ' ' + ex.name + ':** ' + ex.rx + ' (' + ex.status + ')');
+            });
+          }
+          return out.join('\n');
+        }
+        if (q.indexOf('diet') !== -1 || q.indexOf('food') !== -1 || q.indexOf('protein') !== -1 || q.indexOf('water') !== -1) {
+          out.push("# Today's Indian Nutrition Totals");
+          out.push('- **Meals Checked:** ' + ctx.nutrition.mealsChecked);
+          out.push('- **Calories:** **' + ctx.nutrition.kcal + '** / 2600 kcal');
+          out.push('- **Protein:** **' + ctx.nutrition.protein + 'g** / 115g');
+          out.push('- **Carbs:** ' + ctx.nutrition.carbs + 'g | **Fat:** ' + ctx.nutrition.fat + 'g');
+          out.push('- **Water:** ' + ctx.readiness.waterL + 'L / 3.5L');
+          return out.join('\n');
+        }
+        if (q.indexOf('ready') !== -1 || q.indexOf('recover') !== -1 || q.indexOf('sleep') !== -1 || q.indexOf('pain') !== -1) {
+          out.push('# Recovery & Readiness Status');
+          out.push('- **Traffic Light:** **' + ctx.readiness.status.toUpperCase() + '**');
+          out.push('- **Sleep:** ' + ctx.readiness.sleepH + 'h (Quality ' + ctx.readiness.sleepQ + '/5) | **Energy:** ' + ctx.readiness.energy + '/5 | **Soreness:** ' + ctx.readiness.soreness + '/5');
+          out.push(ctx.readiness.status === 'red' ? '- __Safety:__ Rest today. Do not train through pain, limping, or fever.' : ctx.readiness.status === 'yellow' ? '- __Adjust:__ Reduce volume by 30–50% and skip max sprints/throws.' : '- Cleared for today’s planned session with a full warm-up.');
+          return out.join('\n');
+        }
+        out.push('# Progress Summary (Day ' + ctx.currentDay + '/60)');
+        out.push('- **Completed Days:** ' + ctx.completedDays + ' | **Skipped Days:** ' + ctx.skippedDays);
+        out.push('- **Active Workout:** ' + ctx.todayWorkout.title + ' (' + ctx.todayWorkout.completionPct + '% done)');
+        out.push('- **Readiness:** **' + ctx.readiness.status.toUpperCase() + '** | **Nutrition:** ' + ctx.nutrition.kcal + ' kcal, ' + ctx.nutrition.protein + 'g protein');
+        out.push('- Ask me about **today\'s workout**, **diet**, **readiness**, or **progress**.');
+        return out.join('\n');
+      }
+
+      async function callGeminiAPI(prompt, ctx) {
+        var model = (aiCfg.model || 'gemini-3.5-flash-lite').trim();
+        var key = (aiCfg.apiKey || '').trim();
+        if (!key) throw new Error('No Gemini API key configured.');
+        var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key);
+        var res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: 'You are SHADOW AI, the grounded sports coach for the Police Bharti 60-Day Training Tracker. ONLY use verified JSON values provided. Never invent missing records or override official metrics. Give concise, practical Maharashtra Police Bharti advice (1600m, 100m, 7.50 kg shot put on mud ground, affordable Indian food).' }]
+            },
+            contents: [{
+              role: 'user',
+              parts: [{ text: 'VERIFIED_APP_DATA_JSON:\n' + JSON.stringify(ctx) + '\n\nUSER_QUESTION:\n' + prompt }]
+            }]
+          })
+        });
+        if (!res.ok) {
+          var errMsg = 'HTTP ' + res.status;
+          try {
+            var ej = await res.json();
+            if (ej && ej.error && ej.error.message) errMsg = ej.error.message;
+          } catch (e) {}
+          throw new Error(errMsg);
+        }
+        var data = await res.json();
+        var parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+        if (!Array.isArray(parts) || parts.length === 0) throw new Error('Gemini returned an empty response.');
+        var reply = parts.map(function (p) { return p.text || ''; }).join('').trim();
+        if (!reply) throw new Error('Gemini returned no text content.');
+        return reply;
+      }
+
+      // =====================================================================
+      // 7. EXERCISE 10-POINT DETAIL MODAL
+      // =====================================================================
+      function openExerciseModal(exId, customRx) {
+        var ex = EXERCISES[exId];
+        if (!ex) return;
+        var root = document.getElementById('modal-root');
+        var caution = '';
+        if (exId.charAt(0) === 'P') {
+          caution = '<div class="sec" style="border-color:rgba(245,158,11,0.5);background:rgba(245,158,11,0.08);"><strong class="text-amber">7.50 kg Shot Put Safety:</strong> Always verify the entire landing sector is empty before lifting. Coach supervision is strongly recommended.</div>';
+        } else if (exId === 'R5' || exId === 'R6') {
+          caution = '<div class="sec" style="border-color:rgba(245,158,11,0.5);background:rgba(245,158,11,0.08);"><strong class="text-amber">Mud Ground Traction Note:</strong> Inspect the lane for wet, slippery, or uneven patches before sprinting.</div>';
+        }
+        root.innerHTML =
+          '<div class="modal-backdrop" id="ex-modal-bg">' +
+            '<div class="modal-box">' +
+              '<div class="modal-head">' +
+                '<div><span class="badge badge-emerald">' + esc(ex.id) + '</span> <span class="text-xs text-muted">' + esc(ex.cat) + '</span><h3 style="margin-top:3px;font-size:16px;">' + esc(ex.name) + '</h3></div>' +
+                '<button class="btn btn-secondary btn-sm" id="ex-modal-close">Close</button>' +
+              '</div>' +
+              '<div class="modal-body">' + caution +
+                '<div class="sec"><h5>1. Purpose</h5><p>' + esc(ex.purpose) + '</p></div>' +
+                '<div class="sec"><h5>2. Starting Position</h5><p>' + esc(ex.start) + '</p></div>' +
+                '<div class="sec"><h5>3. Step-by-Step Procedure</h5><ol>' + ex.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div>' +
+                '<div class="grid-2">' +
+                  '<div class="sec"><h5>4. Posture</h5><p>' + esc(ex.posture) + '</p></div>' +
+                  '<div class="sec"><h5>5. Breathing</h5><p>' + esc(ex.breathing) + '</p></div>' +
+                '</div>' +
+                '<div class="grid-2">' +
+                  '<div class="sec"><h5>6. Sets / Reps</h5><p class="text-emerald font-bold">' + esc(customRx || ex.rx) + '</p></div>' +
+                  '<div class="sec"><h5>7. Rest Period</h5><p>' + esc(ex.rest) + '</p></div>' +
+                '</div>' +
+                '<div class="sec"><h5>8. Common Mistakes</h5><ul>' + ex.mistakes.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>' +
+                '<div class="sec" style="border-color:rgba(244,63,94,0.4);"><h5>9. Safety Precautions</h5><ul>' + ex.safety.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>' +
+                '<div class="sec"><h5>10. Easier Modification</h5><p>' + esc(ex.mod) + '</p></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        document.getElementById('ex-modal-close').onclick = function () { root.innerHTML = ''; };
+        document.getElementById('ex-modal-bg').onclick = function (e) { if (e.target.id === 'ex-modal-bg') root.innerHTML = ''; };
+      }
+
+      // =====================================================================
+      // 8. RENDER FUNCTIONS (6 CLEAN TABS)
+      // =====================================================================
+      function renderNav() {
+        document.getElementById('top-nav').innerHTML = '<div class="top-nav-inner">' + TABS.map(function (t) {
+          return '<button class="' + (ui.tab === t.id ? 'active' : '') + '" data-tab="' + t.id + '">' + ICONS[t.id] + '<span>' + t.label + '</span></button>';
+        }).join('') + '</div>';
+        document.getElementById('bottom-nav').innerHTML = TABS.map(function (t) {
+          return '<button class="' + (ui.tab === t.id ? 'active' : '') + '" data-tab="' + t.id + '">' + ICONS[t.id] + '<span>' + t.short + '</span></button>';
+        }).join('');
+        document.querySelectorAll('[data-tab]').forEach(function (btn) {
+          btn.onclick = function () { ui.tab = btn.getAttribute('data-tab'); render(); window.scrollTo(0, 0); };
+        });
+      }
+
+      function renderDashboard() {
+        var todayISO = getDeviceISO();
+        var cur = state.currentDay;
+        var nextDay = Math.min(60, cur + 1);
+        var plan = SCHEDULE[cur - 1];
+        var comp = getDayCompletion(cur);
+        var r = getReadiness(todayISO);
+        var m = getMacros(todayISO);
+        var rBadge = r.status === 'green' ? 'badge-emerald' : r.status === 'yellow' ? 'badge-amber' : 'badge-rose';
+        var showNewDateBanner = state.lastActiveDate !== todayISO && !isDayFinished(cur);
+
+        var bannerHtml = showNewDateBanner ? (
+          '<div class="card card-amber">' +
+            '<div class="font-bold text-amber mb-1">New Date Detected — Today is ' + esc(fmtDate(todayISO)) + '</div>' +
+            '<p class="text-xs" style="color:#fef3c7;">Your active <strong>Day ' + cur + '</strong> is not yet finished (last active: ' + esc(state.lastActiveDate) + ').</p>' +
+            '<div class="row mt-2">' +
+              '<button class="btn btn-amber btn-sm" id="btn-banner-continue">Continue Day ' + cur + ' Today</button>' +
+              '<button class="btn btn-secondary btn-sm" id="btn-banner-skip">Skip Day ' + cur + ' -&gt; Go to Day ' + nextDay + '</button>' +
+            '</div>' +
+          '</div>'
+        ) : '';
+
+        var preview = plan.exercises.length === 0
+          ? '<p class="text-xs text-muted">Complete rest day. Prioritize sleep, hydration, and protein meals.</p>'
+          : plan.exercises.map(function (it) {
+              return '<div class="between" style="padding:7px 0;border-bottom:1px solid #1e293b;cursor:pointer;" data-open-ex="' + it.exId + '" data-open-rx="' + esc(it.rx) + '">' +
+                '<div><span class="badge badge-emerald">' + it.exId + '</span> <strong style="font-size:12.5px;">' + esc(EXERCISES[it.exId].name) + '</strong>' +
+                '<div class="text-xs text-muted">' + esc(it.rx) + '</div></div>' +
+                '<span class="text-xs text-emerald">Guide →</span></div>';
+            }).join('');
+
+        var syms = ['Sharp pain', 'Limping', 'Fever', 'Dizziness', 'Wet mud'].map(function (s) {
+          var on = (r.symptoms || []).indexOf(s) !== -1;
+          return '<button class="pill-btn ' + (on ? 'active' : '') + '" style="' + (on ? 'background:#f43f5e;color:#fff;border-color:#f43f5e;' : '') + '" data-sym="' + esc(s) + '">' + esc(s) + '</button>';
+        }).join('');
+
+        return bannerHtml +
+          '<div class="card card-emerald">' +
+            '<div class="between">' +
+              '<div>' +
+                '<span class="badge badge-emerald">Day ' + cur + ' / 60 • Week ' + plan.week + '</span> ' +
+                '<span class="badge ' + rBadge + '">Readiness: ' + r.status.toUpperCase() + '</span>' +
+                '<div class="text-xs text-muted mt-1">Today: <strong style="color:#f8fafc;">' + esc(fmtDate(todayISO)) + '</strong></div>' +
+                '<h2 style="font-size:18px;margin-top:4px;">' + esc(plan.title) + '</h2>' +
+                '<p class="text-xs text-muted mt-1">Phase: <strong>' + esc(plan.phase) + '</strong> • RPE ' + plan.rpe + ' • ' + esc(plan.dur) + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="row mt-3">' +
+              '<button class="btn btn-primary" id="btn-go-workout">Start Day ' + cur + ' Workout →</button>' +
+              (!isDayFinished(cur)
+                ? '<button class="btn btn-secondary" id="btn-complete-day" data-day="' + cur + '">' + (cur < 60 ? 'Complete Day ' + cur + ' &amp; Unlock Day ' + nextDay : 'Complete Final Day 60 ✓') + '</button>'
+                : '<span class="badge badge-emerald">All 60 Days Complete!</span>') +
+            '</div>' +
+            '<div class="mt-3"><div class="between text-xs mb-1"><span>Day ' + cur + ' Completion</span><strong>' + comp + '%</strong></div>' +
+            '<div class="prog-track"><div class="prog-fill" style="width:' + comp + '%;"></div></div></div>' +
+          '</div>' +
+
+          '<div class="grid-4" style="margin-bottom:12px;">' +
+            '<div class="stat-tile"><div class="stat-label">Calories</div><div class="stat-val">' + m.kcal + '</div><div class="stat-sub">/ 2,600 kcal</div></div>' +
+            '<div class="stat-tile"><div class="stat-label">Protein</div><div class="stat-val">' + m.p + 'g</div><div class="stat-sub">/ 115g target</div></div>' +
+            '<div class="stat-tile"><div class="stat-label">Water</div><div class="stat-val">' + r.waterL + 'L</div><div class="stat-sub">/ 3.5L target</div></div>' +
+            '<div class="stat-tile"><div class="stat-label">Sleep</div><div class="stat-val">' + r.sleepH + 'h</div><div class="stat-sub">/ 7–9 hrs</div></div>' +
+          '</div>' +
+
+          '<div class="grid-2">' +
+            '<div class="card"><div class="font-bold mb-2">Today\'s Exercises (Tap for Guide)</div>' + preview + '</div>' +
+            '<div class="card">' +
+              '<div class="font-bold mb-2">Quick Readiness Check-In (1–5)</div>' +
+              '<div class="grid-2">' +
+                '<div><label class="field-label">Sleep Quality: ' + r.sleepQ + '/5</label><input type="range" min="1" max="5" value="' + r.sleepQ + '" data-r="sleepQ"/></div>' +
+                '<div><label class="field-label">Energy: ' + r.energy + '/5</label><input type="range" min="1" max="5" value="' + r.energy + '" data-r="energy"/></div>' +
+                '<div><label class="field-label">Soreness: ' + r.soreness + '/5</label><input type="range" min="1" max="5" value="' + r.soreness + '" data-r="soreness"/></div>' +
+                '<div><label class="field-label">Water (L)</label><input type="number" step="0.25" value="' + r.waterL + '" data-rn="waterL"/></div>' +
+              '</div>' +
+              '<div class="mt-2"><label class="field-label">Warnings (Forces RED Rest)</label><div class="row">' + syms + '</div></div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderPlan() {
+        var phases = ['All', 'Foundation A', 'Foundation B', 'Development A', 'Development B', 'Performance A', 'Performance B', 'Event Prep A', 'Sharpening B', 'Taper & Assessment'];
+        var pills = phases.map(function (p) {
+          return '<button class="pill-btn ' + (ui.planPhase === p ? 'active' : '') + '" data-phase="' + esc(p) + '">' + esc(p) + '</button>';
+        }).join('');
+        var cells = SCHEDULE.filter(function (d) { return ui.planPhase === 'All' || d.phase === ui.planPhase; }).map(function (d) {
+          var st = state.dayStatus[d.day];
+          var cls = 'plan-cell' + (d.exercises.length === 0 ? ' rest-day' : '') + (d.day === state.currentDay && !st ? ' active-day' : '') + (st && st.status === 'completed' ? ' done-day' : '');
+          var badge = st && st.status === 'completed'
+            ? '<span class="badge badge-emerald">Done</span>'
+            : st && st.status === 'skipped'
+            ? '<span class="badge badge-amber">Skipped</span>'
+            : d.day === state.currentDay
+            ? '<span class="badge badge-sky">Active</span>'
+            : '<span class="badge badge-slate">Locked</span>';
+          var sub = st ? esc(st.date) : (d.day === state.currentDay ? 'In progress' : 'Unlocks next');
+          return '<button class="' + cls + '" data-pick-day="' + d.day + '">' +
+            '<div class="between"><strong style="font-size:12px;">Day ' + d.day + '</strong>' + badge + '</div>' +
+            '<div class="text-xs text-muted mt-1">' + sub + '</div>' +
+            '<div style="font-size:11px;font-weight:600;margin-top:3px;">' + esc(d.cat) + '</div>' +
+            '<div class="text-xs text-emerald">RPE ' + d.rpe + '</div></button>';
+        }).join('');
+        return '<div class="card"><h2 style="font-size:16px;margin-bottom:8px;">60-Day Sequential Plan</h2><div class="row mb-2">' + pills + '</div><div class="plan-grid">' + cells + '</div></div>';
+      }
+
+      function renderWorkout() {
+        var dayNum = ui.viewDay || state.currentDay;
+        var plan = SCHEDULE[dayNum - 1];
+        var log = state.workoutLogs[dayNum] || { ex: {} };
+        var comp = getDayCompletion(dayNum);
+        var st = state.dayStatus[dayNum];
+        var nextDay = Math.min(60, dayNum + 1);
+        var statusBadge = st && st.status === 'completed'
+          ? '<span class="badge badge-emerald">Completed ' + esc(st.date) + '</span>'
+          : st && st.status === 'skipped'
+          ? '<span class="badge badge-amber">Skipped ' + esc(st.date) + '</span>'
+          : dayNum === state.currentDay
+          ? '<span class="badge badge-sky">Active Day</span>'
+          : '<span class="badge badge-slate">Locked Preview</span>';
+
+        var rows = plan.exercises.length === 0
+          ? '<div class="card" style="text-align:center;padding:24px;"><p class="font-bold mb-2">Complete Rest Day</p><p class="text-xs text-muted mb-2">' + esc(plan.warn) + '</p>' +
+            '<button class="btn ' + (log.restDone ? 'btn-primary' : 'btn-secondary') + '" id="btn-rest-done">' + (log.restDone ? 'Rest Day Logged ✓' : 'Mark Rest Day Done') + '</button></div>'
+          : plan.exercises.map(function (it, idx) {
+              var e = (log.ex && log.ex[idx]) || { status: 'pending', actual: '', notes: '' };
+              var cls = 'ex-row' + (e.status === 'done' ? ' done' : e.status === 'modified' ? ' modified' : e.status === 'skipped' ? ' skipped' : '');
+              return '<div class="' + cls + '">' +
+                '<div class="between mb-2">' +
+                  '<div style="cursor:pointer;" data-open-ex="' + it.exId + '" data-open-rx="' + esc(it.rx) + '">' +
+                    '<span class="badge badge-emerald">' + it.exId + '</span> <strong style="font-size:13.5px;">' + esc(EXERCISES[it.exId].name) + '</strong>' +
+                    '<div class="text-xs text-muted mt-1">' + esc(it.rx) + ' • Rest: ' + esc(it.rest) + '</div>' +
+                  '</div>' +
+                  '<button class="btn btn-secondary btn-sm" data-open-ex="' + it.exId + '" data-open-rx="' + esc(it.rx) + '">Guide</button>' +
+                '</div>' +
+                '<div class="row mb-2">' +
+                  '<button class="btn btn-sm ' + (e.status === 'done' ? 'btn-primary' : 'btn-secondary') + '" data-ex-st="done" data-idx="' + idx + '" data-day="' + dayNum + '">Done ✓</button>' +
+                  '<button class="btn btn-sm ' + (e.status === 'modified' ? 'btn-amber' : 'btn-secondary') + '" data-ex-st="modified" data-idx="' + idx + '" data-day="' + dayNum + '">Modified</button>' +
+                  '<button class="btn btn-sm ' + (e.status === 'skipped' ? 'btn-danger' : 'btn-secondary') + '" data-ex-st="skipped" data-idx="' + idx + '" data-day="' + dayNum + '">Skipped</button>' +
+                '</div>' +
+                '<div class="grid-2">' +
+                  '<input type="text" placeholder="Actual reps / time / distance" value="' + esc(e.actual || '') + '" data-ex-inp="actual" data-idx="' + idx + '" data-day="' + dayNum + '"/>' +
+                  '<input type="text" placeholder="Notes (e.g. felt strong, mud damp)" value="' + esc(e.notes || '') + '" data-ex-inp="notes" data-idx="' + idx + '" data-day="' + dayNum + '"/>' +
+                '</div>' +
+              '</div>';
+            }).join('');
+
+        var completeBtn = (!isDayFinished(dayNum) && dayNum === state.currentDay)
+          ? '<div class="card card-emerald"><button class="btn btn-primary btn-block" id="btn-complete-day" data-day="' + dayNum + '">' +
+            (dayNum < 60 ? 'Complete Day ' + dayNum + ' &amp; Unlock Day ' + nextDay + ' →' : 'Complete Final Day 60 ✓') +
+            '</button></div>'
+          : '';
+
+        return '<div class="card card-emerald">' +
+          '<div class="between">' +
+            '<div>' + statusBadge + ' <span class="badge badge-emerald">Wk ' + plan.week + ' • ' + esc(plan.phase) + '</span>' +
+            '<h2 style="font-size:17px;margin-top:5px;">Day ' + dayNum + ': ' + esc(plan.title) + '</h2>' +
+            '<p class="text-xs text-muted">Warm-up: ' + esc(plan.warmup) + '</p>' +
+            '<p class="text-xs text-amber mt-1">' + esc(plan.warn) + '</p></div>' +
+            '<div class="row"><button class="btn btn-secondary btn-sm" id="btn-prev-day">← Prev</button><button class="btn btn-secondary btn-sm" id="btn-next-day">Next →</button></div>' +
+          '</div>' +
+          '<div class="mt-3"><div class="between text-xs mb-1"><span>Completion</span><strong>' + comp + '%</strong></div>' +
+          '<div class="prog-track"><div class="prog-fill" style="width:' + comp + '%;"></div></div></div>' +
+        '</div>' + rows + completeBtn;
+      }
+
+      function renderExercises() {
+        var cats = ['All', 'Warm-up & Mobility', 'Strength & Core', 'Running', 'Shot Put (7.50 kg)'];
+        var pills = cats.map(function (c) {
+          return '<button class="pill-btn ' + (ui.libCat === c ? 'active' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
+        }).join('');
+        var q = (ui.libQuery || '').toLowerCase();
+        var cards = Object.keys(EXERCISES).map(function (k) { return EXERCISES[k]; }).filter(function (ex) {
+          return (ui.libCat === 'All' || ex.cat === ui.libCat) && (!q || ex.name.toLowerCase().indexOf(q) !== -1 || ex.id.toLowerCase().indexOf(q) !== -1);
+        }).map(function (ex) {
+          return '<div class="ex-row" style="cursor:pointer;" data-open-ex="' + ex.id + '">' +
+            '<div class="between"><div><span class="badge badge-emerald">' + ex.id + '</span> <strong style="margin-left:4px;">' + esc(ex.name) + '</strong></div><span class="text-xs text-muted">' + esc(ex.cat) + '</span></div>' +
+            '<p class="text-xs text-muted mt-1">' + esc(ex.purpose) + '</p>' +
+            '<div class="text-xs text-emerald mt-1">Tap for full 10-point guide →</div></div>';
+        }).join('');
+        return '<div class="card"><h2 style="font-size:16px;margin-bottom:8px;">Exercise Library (24 Exercises)</h2>' +
+          '<input type="text" id="lib-search" placeholder="Search W1, squats, sprint, shot put..." value="' + esc(ui.libQuery) + '" style="margin-bottom:10px;"/>' +
+          '<div class="row mb-2">' + pills + '</div>' + cards + '</div>';
+      }
+
+      function renderNutrition() {
+        var iso = getDeviceISO();
+        var m = getMacros(iso);
+        var checked = (state.nutritionLogs[iso] && state.nutritionLogs[iso].checked) || [];
+        var list = MEALS.map(function (meal) {
+          var on = checked.indexOf(meal.id) !== -1;
+          return '<div class="meal-row ' + (on ? 'checked' : '') + '" data-meal="' + meal.id + '">' +
+            '<div class="check-box">' + (on ? '✓' : '') + '</div>' +
+            '<div style="flex:1;"><div class="between"><strong>' + esc(meal.name) + '</strong><span class="text-xs text-muted">' + meal.time + '</span></div>' +
+            '<p class="text-xs text-muted mt-1">' + esc(meal.items) + '</p>' +
+            '<div class="text-xs text-emerald mt-1">' + meal.kcal + ' kcal • P: ' + meal.p + 'g • C: ' + meal.c + 'g • F: ' + meal.f + 'g</div></div></div>';
+        }).join('');
+        return '<div class="grid-4" style="margin-bottom:12px;">' +
+          '<div class="stat-tile"><div class="stat-label">Calories</div><div class="stat-val">' + m.kcal + '</div><div class="stat-sub">/ 2,600 kcal</div></div>' +
+          '<div class="stat-tile"><div class="stat-label">Protein</div><div class="stat-val">' + m.p + 'g</div><div class="stat-sub">/ 115g target</div></div>' +
+          '<div class="stat-tile"><div class="stat-label">Carbs</div><div class="stat-val">' + m.c + 'g</div><div class="stat-sub">/ 335g target</div></div>' +
+          '<div class="stat-tile"><div class="stat-label">Fat</div><div class="stat-val">' + m.f + 'g</div><div class="stat-sub">/ 70g target</div></div>' +
+        '</div>' +
+        '<div class="card"><h2 style="font-size:16px;margin-bottom:6px;">Affordable Indian 7-Meal Checklist</h2><p class="text-xs text-muted mb-2">Tap any meal to tick off and auto-save today\'s totals.</p>' + list + '</div>';
+      }
+
+      function renderCoachAndSettings() {
+        var onlineReady = aiCfg.enabled && !aiCfg.offlineOnly && aiCfg.apiKey.trim();
+        var msgsHtml = chatMsgs.map(function (m) {
+          if (m.role === 'user') {
+            return '<div class="bubble user"><div>' + esc(m.text) + '</div><div style="font-size:9px;opacity:0.75;text-align:right;margin-top:3px;">' + esc(m.ts) + '</div></div>';
+          }
+          var badge = m.mode === 'online'
+            ? '<span class="badge badge-emerald">SHADOW AI</span>'
+            : m.mode === 'error'
+            ? '<span class="badge badge-rose">API Error • Local Fallback</span>'
+            : '<span class="badge badge-amber">Offline Deterministic Engine</span>';
+          var errBox = m.mode === 'error' && m.errMsg
+            ? '<div style="margin-bottom:6px;padding:6px 8px;border-radius:8px;background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.4);color:#fb7185;font-size:11px;">API Error: ' + esc(m.errMsg) + '</div>'
+            : '';
+          return '<div class="bubble ai"><div class="bubble-meta">' + badge + '<span>' + esc(m.ts) + '</span></div>' + errBox + '<div>' + formatAIReply(m.text) + '</div></div>';
+        }).join('');
+
+        return '<div class="chat-shell">' +
+          '<div class="chat-head">' +
+            '<div><strong>SHADOW AI Coach</strong><div class="text-xs text-muted">' + (onlineReady ? esc(aiCfg.model) + ' ready' : 'Offline Deterministic Mode') + '</div></div>' +
+            '<button class="btn btn-danger btn-sm" id="btn-chat-clear">Clear Chat</button>' +
+          '</div>' +
+          '<div class="chat-chips">' +
+            ["Today's workout?", 'Diet check', 'Readiness status', 'Progress summary'].map(function (c) {
+              return '<button class="chip" data-chip="' + esc(c) + '">' + esc(c) + '</button>';
+            }).join('') +
+          '</div>' +
+          '<div class="chat-messages" id="chat-scroll">' + msgsHtml + (ui.chatLoading ? '<div class="bubble ai">Thinking...</div>' : '') + '</div>' +
+          '<form class="chat-compose" id="chat-form">' +
+            '<input type="text" id="chat-input" placeholder="Ask SHADOW AI about workout, diet, or recovery..."/>' +
+            '<button class="btn btn-primary btn-sm" type="submit"' + (ui.chatLoading ? ' disabled' : '') + '>Send</button>' +
+          '</form>' +
+        '</div>' +
+
+        '<div class="card card-emerald">' +
+          '<div class="between mb-2"><h3 style="font-size:15px;">AI Configuration</h3><span class="badge badge-slate">Requests: ' + (aiCfg.requestCount || 0) + '</span></div>' +
+          '<p class="text-xs text-muted mb-2">API key is stored locally only and strictly excluded from JSON backups.</p>' +
+          '<div class="grid-2">' +
+            '<div><label class="field-label">Gemini API Key</label>' +
+              '<div class="row" style="flex-wrap:nowrap;"><input id="ai-key" type="' + (ui.showKey ? 'text' : 'password') + '" placeholder="AIzaSy..." value="' + esc(aiCfg.apiKey) + '"/>' +
+              '<button class="btn btn-secondary btn-sm" id="btn-toggle-key" style="flex-shrink:0;">' + (ui.showKey ? 'Hide' : 'Show') + '</button></div></div>' +
+            '<div><label class="field-label">Model</label>' +
+              '<select id="ai-model">' +
+                '<option value="gemini-3.5-flash-lite"' + (aiCfg.model === 'gemini-3.5-flash-lite' ? ' selected' : '') + '>gemini-3.5-flash-lite (Default)</option>' +
+                '<option value="gemini-3.5-flash"' + (aiCfg.model === 'gemini-3.5-flash' ? ' selected' : '') + '>gemini-3.5-flash</option>' +
+              '</select></div>' +
+          '</div>' +
+          '<div class="grid-2 mt-2">' +
+            '<button class="btn ' + (aiCfg.enabled ? 'btn-primary' : 'btn-secondary') + ' btn-sm" id="btn-ai-enable">AI Coach: ' + (aiCfg.enabled ? 'ENABLED' : 'DISABLED') + '</button>' +
+            '<button class="btn ' + (aiCfg.offlineOnly ? 'btn-amber' : 'btn-secondary') + ' btn-sm" id="btn-ai-offline">Offline-Only Mode: ' + (aiCfg.offlineOnly ? 'ON' : 'OFF') + '</button>' +
+          '</div>' +
+          '<div class="row mt-3">' +
+            '<button class="btn btn-primary btn-sm" id="btn-ai-save">Save AI Settings</button>' +
+            '<button class="btn btn-secondary btn-sm" id="btn-ai-test"' + (ui.aiTesting ? ' disabled' : '') + '>' + (ui.aiTesting ? 'Testing...' : 'Test Connection') + '</button>' +
+            '<button class="btn btn-danger btn-sm" id="btn-ai-remove">Remove Key</button>' +
+          '</div>' +
+          '<div class="text-xs text-muted mt-2">Last Success: <strong class="text-emerald">' + esc(aiCfg.lastSuccess || 'None') + '</strong> • Last Error: <strong class="text-rose">' + esc(aiCfg.lastError || 'None') + '</strong></div>' +
+          (ui.aiTestResult ? '<div class="card ' + (ui.aiTestResult.ok ? 'card-emerald' : 'card-rose') + ' mt-2" style="margin-bottom:0;font-size:12px;">' + esc(ui.aiTestResult.text) + '</div>' : '') +
+        '</div>' +
+
+        '<div class="card"><h3 style="font-size:14px;margin-bottom:8px;">Backup, Restore &amp; Reset</h3>' +
+          '<div class="row">' +
+            '<button class="btn btn-primary btn-sm" id="btn-export">Export Backup (JSON)</button>' +
+            '<label class="btn btn-secondary btn-sm" style="cursor:pointer;">Import Backup (JSON)<input type="file" accept=".json" id="inp-import" class="hidden"/></label>' +
+            '<button class="btn btn-danger btn-sm" id="btn-reset-all">Reset All Data</button>' +
+          '</div>' +
+        '</div>';
+      }
+
+      // =====================================================================
+      // 9. EVENT BINDING & CHAT SEND
+      // =====================================================================
+      function scrollChat() {
+        var el = document.getElementById('chat-scroll');
+        if (el) el.scrollTop = el.scrollHeight;
+      }
+
+      async function sendChat(text) {
+        var q = String(text || '').trim();
+        if (!q || ui.chatLoading) return;
+        chatMsgs.push({ id: 'u_' + Date.now(), role: 'user', text: q, ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+        ui.chatLoading = true;
+        saveChat();
+        render();
+        scrollChat();
+
+        var ctx = buildLocalContext();
+        var useOffline = !aiCfg.enabled || aiCfg.offlineOnly || !aiCfg.apiKey.trim() || (typeof navigator !== 'undefined' && navigator.onLine === false);
+        if (useOffline) {
+          chatMsgs.push({ id: 'a_' + Date.now(), role: 'assistant', mode: 'offline', text: buildOfflineCoachReply(q, ctx), ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+        } else {
+          try {
+            var ans = await callGeminiAPI(q, ctx);
+            aiCfg.lastSuccess = new Date().toLocaleString();
+            aiCfg.lastError = null;
+            aiCfg.requestCount = (aiCfg.requestCount || 0) + 1;
+            saveAI();
+            chatMsgs.push({ id: 'a_' + Date.now(), role: 'assistant', mode: 'online', text: ans, ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+          } catch (err) {
+            var em = (err && err.message) ? err.message : 'Network or API error';
+            aiCfg.lastError = em;
+            aiCfg.requestCount = (aiCfg.requestCount || 0) + 1;
+            saveAI();
+            chatMsgs.push({ id: 'a_' + Date.now(), role: 'assistant', mode: 'error', errMsg: em, text: buildOfflineCoachReply(q, ctx), ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+          }
+        }
+        ui.chatLoading = false;
+        saveChat();
+        render();
+        scrollChat();
+      }
+
+      function bindEvents() {
+        var iso = getDeviceISO();
+
+        document.querySelectorAll('[data-open-ex]').forEach(function (el) {
+          el.onclick = function () { openExerciseModal(el.getAttribute('data-open-ex'), el.getAttribute('data-open-rx')); };
+        });
+
+        var goW = document.getElementById('btn-go-workout');
+        if (goW) goW.onclick = function () { ui.viewDay = state.currentDay; ui.tab = 'workout'; render(); window.scrollTo(0, 0); };
+
+        var bCont = document.getElementById('btn-banner-continue');
+        if (bCont) bCont.onclick = function () {
+          state.lastActiveDate = iso;
+          saveState();
+          ui.viewDay = state.currentDay;
+          ui.tab = 'workout';
+          render();
+          window.scrollTo(0, 0);
+        };
+
+        var bSkip = document.getElementById('btn-banner-skip');
+        if (bSkip) bSkip.onclick = function () { skipCurrentDay(state.currentDay); };
+
+        var cDay = document.getElementById('btn-complete-day');
+        if (cDay) cDay.onclick = function () { completeCurrentDay(Number(cDay.getAttribute('data-day'))); };
+
+        // Quick readiness
+        document.querySelectorAll('[data-r]').forEach(function (inp) {
+          inp.onchange = function () {
+            var r = Object.assign({}, getReadiness(iso));
+            r[inp.getAttribute('data-r')] = Number(inp.value);
+            r.status = calcReadinessStatus(r);
+            state.readinessLogs[iso] = r;
+            saveState();
+            render();
+          };
+        });
+        document.querySelectorAll('[data-rn]').forEach(function (inp) {
+          inp.onchange = function () {
+            var r = Object.assign({}, getReadiness(iso));
+            r[inp.getAttribute('data-rn')] = Number(inp.value) || 0;
+            state.readinessLogs[iso] = r;
+            saveState();
+            render();
+          };
+        });
+        document.querySelectorAll('[data-sym]').forEach(function (b) {
+          b.onclick = function () {
+            var s = b.getAttribute('data-sym');
+            var r = Object.assign({}, getReadiness(iso));
+            r.symptoms = Array.isArray(r.symptoms) ? r.symptoms.slice() : [];
+            var idx = r.symptoms.indexOf(s);
+            if (idx === -1) r.symptoms.push(s); else r.symptoms.splice(idx, 1);
+            r.status = calcReadinessStatus(r);
+            state.readinessLogs[iso] = r;
+            saveState();
+            render();
+          };
+        });
+
+        // 60-day plan
+        document.querySelectorAll('[data-phase]').forEach(function (b) {
+          b.onclick = function () { ui.planPhase = b.getAttribute('data-phase'); render(); };
+        });
+        document.querySelectorAll('[data-pick-day]').forEach(function (b) {
+          b.onclick = function () { ui.viewDay = Number(b.getAttribute('data-pick-day')); ui.tab = 'workout'; render(); window.scrollTo(0, 0); };
+        });
+
+        // Workout view
+        var pDay = document.getElementById('btn-prev-day');
+        if (pDay) pDay.onclick = function () { ui.viewDay = Math.max(1, (ui.viewDay || state.currentDay) - 1); render(); };
+        var nDay = document.getElementById('btn-next-day');
+        if (nDay) nDay.onclick = function () { ui.viewDay = Math.min(60, (ui.viewDay || state.currentDay) + 1); render(); };
+
+        var rDone = document.getElementById('btn-rest-done');
+        if (rDone) rDone.onclick = function () {
+          var dn = ui.viewDay || state.currentDay;
+          if (!state.workoutLogs[dn]) state.workoutLogs[dn] = { ex: {} };
+          state.workoutLogs[dn].restDone = !state.workoutLogs[dn].restDone;
+          saveState();
+          render();
+        };
+
+        document.querySelectorAll('[data-ex-st]').forEach(function (b) {
+          b.onclick = function () {
+            var dn = Number(b.getAttribute('data-day')), idx = Number(b.getAttribute('data-idx')), st = b.getAttribute('data-ex-st');
+            if (!state.workoutLogs[dn]) state.workoutLogs[dn] = { ex: {} };
+            if (!state.workoutLogs[dn].ex) state.workoutLogs[dn].ex = {};
+            if (!state.workoutLogs[dn].ex[idx]) state.workoutLogs[dn].ex[idx] = {};
+            state.workoutLogs[dn].ex[idx].status = st;
+            saveState();
+            render();
+          };
+        });
+        document.querySelectorAll('[data-ex-inp]').forEach(function (inp) {
+          inp.onchange = function () {
+            var dn = Number(inp.getAttribute('data-day')), idx = Number(inp.getAttribute('data-idx')), f = inp.getAttribute('data-ex-inp');
+            if (!state.workoutLogs[dn]) state.workoutLogs[dn] = { ex: {} };
+            if (!state.workoutLogs[dn].ex) state.workoutLogs[dn].ex = {};
+            if (!state.workoutLogs[dn].ex[idx]) state.workoutLogs[dn].ex[idx] = {};
+            state.workoutLogs[dn].ex[idx][f] = inp.value;
+            saveState();
+            toast('Auto-saved');
+          };
+        });
+
+        // Exercise Library
+        var ls = document.getElementById('lib-search');
+        if (ls) ls.oninput = function () {
+          ui.libQuery = ls.value;
+          render();
+          var ns = document.getElementById('lib-search');
+          if (ns) { ns.focus(); ns.setSelectionRange(ns.value.length, ns.value.length); }
+        };
+        document.querySelectorAll('[data-cat]').forEach(function (b) {
+          b.onclick = function () { ui.libCat = b.getAttribute('data-cat'); render(); };
+        });
+
+        // Nutrition
+        document.querySelectorAll('[data-meal]').forEach(function (el) {
+          el.onclick = function () {
+            var id = el.getAttribute('data-meal');
+            if (!state.nutritionLogs[iso]) state.nutritionLogs[iso] = { checked: [] };
+            var arr = state.nutritionLogs[iso].checked;
+            var pos = arr.indexOf(id);
+            if (pos === -1) arr.push(id); else arr.splice(pos, 1);
+            saveState();
+            render();
+          };
+        });
+
+        // AI Coach & Settings
+        var cf = document.getElementById('chat-form');
+        if (cf) cf.onsubmit = function (e) { e.preventDefault(); var ci = document.getElementById('chat-input'); if (ci) sendChat(ci.value); };
+        document.querySelectorAll('[data-chip]').forEach(function (c) { c.onclick = function () { sendChat(c.getAttribute('data-chip')); }; });
+        var cc = document.getElementById('btn-chat-clear');
+        if (cc) cc.onclick = function () {
+          chatMsgs = [{ id: 'clr_' + Date.now(), role: 'assistant', mode: 'offline', text: '# Chat Cleared\nReady whenever you are!', ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }];
+          saveChat();
+          render();
+        };
+        scrollChat();
+
+        var kInp = document.getElementById('ai-key');
+        if (kInp) kInp.oninput = function () { aiCfg.apiKey = kInp.value; };
+        var mSel = document.getElementById('ai-model');
+        if (mSel) mSel.onchange = function () { aiCfg.model = mSel.value; saveAI(); };
+        var tk = document.getElementById('btn-toggle-key');
+        if (tk) tk.onclick = function () { ui.showKey = !ui.showKey; render(); };
+        var en = document.getElementById('btn-ai-enable');
+        if (en) en.onclick = function () { aiCfg.enabled = !aiCfg.enabled; saveAI(); render(); };
+        var off = document.getElementById('btn-ai-offline');
+        if (off) off.onclick = function () { aiCfg.offlineOnly = !aiCfg.offlineOnly; saveAI(); render(); };
+        var sv = document.getElementById('btn-ai-save');
+        if (sv) sv.onclick = function () { saveAI(); toast('AI Settings saved locally.'); };
+        var rm = document.getElementById('btn-ai-remove');
+        if (rm) rm.onclick = function () { aiCfg.apiKey = ''; ui.aiTestResult = null; saveAI(); toast('API key removed.'); render(); };
+        var tst = document.getElementById('btn-ai-test');
+        if (tst) tst.onclick = async function () {
+          if (!aiCfg.apiKey.trim()) { ui.aiTestResult = { ok: false, text: 'Enter a Gemini API Key first.' }; render(); return; }
+          ui.aiTesting = true; ui.aiTestResult = null; render();
+          try {
+            var reply = await callGeminiAPI('Reply in one short sentence confirming connection and my currentDay.', buildLocalContext());
+            aiCfg.lastSuccess = new Date().toLocaleString();
+            aiCfg.lastError = null;
+            aiCfg.requestCount = (aiCfg.requestCount || 0) + 1;
+            ui.aiTestResult = { ok: true, text: reply };
+          } catch (err) {
+            var em = (err && err.message) ? err.message : 'Connection failed.';
+            aiCfg.lastError = em;
+            aiCfg.requestCount = (aiCfg.requestCount || 0) + 1;
+            ui.aiTestResult = { ok: false, text: em };
+          }
+          ui.aiTesting = false;
+          saveAI();
+          render();
+        };
+
+        var exp = document.getElementById('btn-export');
+        if (exp) exp.onclick = function () {
+          var safe = JSON.parse(JSON.stringify(state));
+          delete safe.apiKey;
+          delete safe.aiSettings;
+          var blob = new Blob([JSON.stringify(safe, null, 2)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'police-bharti-backup-' + iso + '.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          toast('Backup exported (API key excluded).');
+        };
+        var imp = document.getElementById('inp-import');
+        if (imp) imp.onchange = function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              var parsed = JSON.parse(String(ev.target.result));
+              state = Object.assign({}, DEFAULT_STATE, parsed);
+              saveState();
+              toast('Backup imported successfully!');
+              render();
+            } catch (err) {
+              toast('Invalid JSON backup file.');
+            }
+          };
+          reader.readAsText(file);
+        };
+        var rst = document.getElementById('btn-reset-all');
+        if (rst) rst.onclick = function () {
+          state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          state.lastActiveDate = getDeviceISO();
+          ui.viewDay = 1;
+          saveState();
+          toast('All data reset to Day 1.');
+          render();
+        };
+      }
+
+      // =====================================================================
+      // 10. MAIN RENDER
+      // =====================================================================
+      function render() {
+        var plan = SCHEDULE[state.currentDay - 1];
+        document.getElementById('header-sub').innerHTML = esc(fmtDate(getDeviceISO())) + ' • <strong>Day ' + state.currentDay + ' of 60 • Wk ' + plan.week + ' (' + esc(plan.phase) + ')</strong>';
+        renderNav();
+
+        var main = document.getElementById('app-main');
+        if (ui.tab === 'dashboard') main.innerHTML = renderDashboard();
+        else if (ui.tab === 'plan') main.innerHTML = renderPlan();
+        else if (ui.tab === 'workout') main.innerHTML = renderWorkout();
+        else if (ui.tab === 'exercises') main.innerHTML = renderExercises();
+        else if (ui.tab === 'nutrition') main.innerHTML = renderNutrition();
+        else if (ui.tab === 'coach') main.innerHTML = renderCoachAndSettings();
+
+        bindEvents();
+      }
+
+      render();
+    } catch (bootErr) {
+      showFatalError(bootErr);
+    }
+  })();
+  </script>
+</body>
+</html>
