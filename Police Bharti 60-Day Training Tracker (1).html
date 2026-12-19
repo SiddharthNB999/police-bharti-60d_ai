@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Police Bharti 60-Day Training Tracker</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --bg-elev: #0f1623;
+      --card: #111827;
+      --card-2: #162032;
+      --border: #1e293b;
+      --border-hi: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-d: #059669;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.14);
+      --sky: #38bdf8;
+      --sky-bg: rgba(56, 189, 248, 0.14);
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Header */
+    .app-header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(9, 13, 22, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .header-inner {
+      max-width: 980px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, #10b981, #047857);
+      display: flex; align-items: center; justify-content: center;
+      color: #052e1c; font-weight: 900; font-size: 12px; letter-spacing: 0.4px;
+      flex-shrink: 0;
+    }
+    .brand h1 { font-size: 15px; font-weight: 700; color: #fff; line-height: 1.2; }
+    .brand p { font-size: 11px; color: var(--muted); }
+    .brand p strong { color: var(--emerald); }
+
+    /* Desktop Top Nav */
+    .top-nav {
+      display: none; background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-nav-inner {
+      max-width: 980px; margin: 0 auto; padding: 0 12px;
+      display: flex; gap: 4px; overflow-x: auto;
+    }
+    .top-nav button {
+      background: transparent; border: none; border-bottom: 2px solid transparent;
+      color: var(--muted); font-size: 12.5px; font-weight: 600;
+      padding: 11px 14px; cursor: pointer; white-space: nowrap;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .top-nav button.active {
+      color: var(--emerald); border-bottom-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.06);
+    }
+
+    /* Main Content */
+    main { max-width: 980px; margin: 0 auto; padding: 14px 12px 92px; }
+    @media (min-width: 820px) {
+      .top-nav { display: block; }
+      .bottom-nav { display: none !important; }
+      main { padding: 18px 16px 36px; }
+    }
+
+    /* Mobile Bottom Nav (6 clean tabs) */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: rgba(9, 13, 22, 0.98);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px;
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    }
+    .bottom-nav button {
+      background: transparent; border: none; border-radius: 9px;
+      color: var(--muted); padding: 6px 2px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 10px; font-weight: 600; cursor: pointer;
+    }
+    .bottom-nav button.active { color: var(--emerald); background: var(--emerald-bg); }
+    .bottom-nav svg { width: 18px; height: 18px; }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+    }
+    .card-emerald { border-color: rgba(16, 185, 129, 0.45); }
+    .card-sky { border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.05); }
+    .card-amber { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.07); }
+    .card-rose { border-color: rgba(244, 63, 94, 0.45); background: rgba(244, 63, 94, 0.07); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 640px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .mt-1 { margin-top: 4px; } .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; }
+    .mb-1 { margin-bottom: 4px; } .mb-2 { margin-bottom: 8px; }
+    .text-xs { font-size: 11px; }
+    .text-muted { color: var(--muted); }
+    .text-emerald { color: #34d399; }
+    .text-sky { color: #7dd3fc; }
+    .text-amber { color: #fbbf24; }
+    .text-rose { color: #fb7185; }
+    .font-bold { font-weight: 700; }
+
+    /* Stat Tile */
+    .stat-tile {
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 10px 12px;
+    }
+    .stat-label { font-size: 11px; color: var(--muted); }
+    .stat-val { font-size: 18px; font-weight: 800; color: #fff; margin-top: 2px; }
+    .stat-sub { font-size: 10.5px; color: var(--emerald); margin-top: 2px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10.5px; font-weight: 700; padding: 3px 8px;
+      border-radius: 999px; letter-spacing: 0.2px;
+    }
+    .badge-emerald { background: var(--emerald-bg); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+    .badge-amber { background: var(--amber-bg); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+    .badge-rose { background: var(--rose-bg); color: #fb7185; border: 1px solid rgba(244,63,94,0.3); }
+    .badge-sky { background: var(--sky-bg); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.3); }
+    .badge-slate { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 10px; padding: 10px 14px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn:active { opacity: 0.85; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--emerald); color: #052e1c; }
+    .btn-secondary { background: #1e293b; color: #f1f5f9; border: 1px solid #334155; }
+    .btn-amber { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+    .btn-danger { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid rgba(244,63,94,0.4); }
+    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .pill-btn {
+      background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
+      border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .pill-btn.active { background: var(--emerald); color: #052e1c; border-color: var(--emerald); }
+
+    /* Inputs */
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%; background: var(--bg-elev); color: var(--text);
+      border: 1px solid var(--border-hi); border-radius: 9px;
+      padding: 9px 11px; font-size: 12.5px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--emerald); }
+    input[type="range"] { width: 100%; accent-color: var(--emerald); }
+    label.field-label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+
+    /* Progress Bar */
+    .prog-track { width: 100%; height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, #10b981, #34d399); border-radius: 999px; transition: width 0.2s; }
+
+    /* Exercise & Meal Rows */
+    .ex-row {
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-bottom: 10px;
+    }
+    .ex-row.done { border-color: rgba(16,185,129,0.5); background: rgba(16,185,129,0.05); }
+    .ex-row.modified { border-color: rgba(245,158,11,0.5); background: rgba(245,158,11,0.05); }
+    .ex-row.skipped { opacity: 0.72; }
+
+    .meal-row, .rec-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: 11px; padding: 11px; margin-bottom: 8px; cursor: pointer;
+    }
+    .meal-row.checked, .rec-row.checked { border-color: rgba(16,185,129,0.5); background: rgba(16,185,129,0.06); }
+    .check-box {
+      width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0;
+      border: 2px solid #475569; display: flex; align-items: center; justify-content: center;
+      margin-top: 2px; font-size: 13px; font-weight: 900; color: #052e1c;
+    }
+    .meal-row.checked .check-box, .rec-row.checked .check-box { background: var(--emerald); border-color: var(--emerald); }
+
+    /* 60-Day Plan Grid */
+    .plan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+    .plan-cell {
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px; cursor: pointer; text-align: left; color: var(--text);
+    }
+    .plan-cell.active-day { border-color: var(--sky); box-shadow: 0 0 0 1px var(--sky); }
+    .plan-cell.done-day { border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.05); }
+    .plan-cell.rest-day { background: #0c121e; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(0,0,0,0.82); backdrop-filter: blur(4px);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 16px; } }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border-hi);
+      border-radius: 18px 18px 0 0; width: 100%; max-width: 660px;
+      max-height: 90vh; display: flex; flex-direction: column; overflow: hidden;
+    }
+    @media (min-width: 640px) { .modal-box { border-radius: 16px; } }
+    .modal-head {
+      padding: 14px 16px; background: var(--bg-elev); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .modal-body { padding: 14px 16px; overflow-y: auto; font-size: 12.5px; }
+    .modal-body .sec {
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 9px;
+    }
+    .modal-body .sec h5 {
+      font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.4px;
+      color: var(--emerald); margin-bottom: 4px;
+    }
+    .modal-body ol, .modal-body ul { padding-left: 18px; }
+    .modal-body li { margin-bottom: 4px; color: #e2e8f0; }
+
+    /* AI Chat */
+    .chat-shell {
+      border: 1px solid var(--border-hi); border-radius: var(--radius);
+      display: flex; flex-direction: column; height: 460px; overflow: hidden;
+      background: var(--card); margin-bottom: 12px;
+    }
+    .chat-head {
+      padding: 10px 12px; border-bottom: 1px solid var(--border);
+      background: var(--bg-elev); display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .chat-chips {
+      display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px;
+      border-bottom: 1px solid var(--border); background: rgba(9,13,22,0.5);
+    }
+    .chip {
+      background: var(--card-2); color: #e2e8f0; border: 1px solid var(--border-hi);
+      border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 600;
+      white-space: nowrap; cursor: pointer;
+    }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .bubble { max-width: 88%; border-radius: 14px; padding: 10px 12px; font-size: 12.5px; line-height: 1.45; }
+    .bubble.user { align-self: flex-end; background: var(--emerald-d); color: #fff; border-bottom-right-radius: 4px; }
+    .bubble.ai {
+      align-self: flex-start; background: var(--bg-elev); border: 1px solid var(--border-hi);
+      color: #f1f5f9; border-bottom-left-radius: 4px;
+    }
+    .bubble-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid rgba(148,163,184,0.2);
+      font-size: 10px;
+    }
+    .bubble h4 { font-size: 13px; color: #34d399; margin: 5px 0 3px; }
+    .bubble .bullet { display: flex; gap: 6px; margin: 2px 0; }
+    .bubble .bullet span.dot { color: #10b981; font-weight: 900; }
+    .chat-compose {
+      display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--border); background: var(--bg-elev);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: 14px; right: 14px; left: 14px; z-index: 80;
+      max-width: 380px; margin: 0 auto;
+      background: #0f172a; border: 1px solid var(--emerald); color: #a7f3d0;
+      padding: 10px 14px; border-radius: 12px; font-size: 12px; font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5); text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <!-- Fatal Error Boundary Box -->
+  <div id="fatal-error" class="hidden" style="padding:24px;color:#fecdd3;background:#090d16;min-height:100vh;">
+    <h2 style="color:#f43f5e;margin-bottom:8px;">App Boot Error</h2>
+    <pre id="fatal-error-msg" style="background:#111827;border:1px solid #334155;padding:12px;border-radius:10px;overflow-x:auto;font-size:12px;color:#fbbf24;white-space:pre-wrap;margin-bottom:16px;"></pre>
+    <button class="btn btn-primary" onclick="try{localStorage.clear();}catch(e){}location.reload();">Clear Saved Data &amp; Reload</button>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">60D</div>
+        <div>
+          <h1>Police Bharti 60-Day Training Tracker</h1>
+          <p id="header-sub">Day 1 of 60</p>
+        </div>
+      </div>
+      <span class="badge badge-emerald" id="header-badge">Sequential</span>
+    </div>
+  </header>
+
+  <!-- Desktop Nav -->
+  <nav class="top-nav" id="top-nav"></nav>
+
+  <!-- Main Content -->
+  <main id="app-main"></main>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="bottom-nav" id="bottom-nav"></nav>
+
+  <!-- Modal Root -->
+  <div id="modal-root"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    function showFatalError(err) {
+      var box = document.getElementById('fatal-error');
+      var msg = document.getElementById('fatal-error-msg');
+      if (box && msg) {
+        msg.textContent = (err && err.stack) ? err.stack : String(err);
+        box.classList.remove('hidden');
+      }
+    }
+
+    window.onerror = function (message, source, lineno) {
+      showFatalError(String(message) + (lineno ? ' (line ' + lineno + ')' : ''));
+    };
+
+    try {
+      // =====================================================================
+      // 1. INLINE SVG ICONS (6 CLEAN TABS)
+      // =====================================================================
+      var ICONS = {
+        dashboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+        plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+        workout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+        exercises: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+        nutrition: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>',
+        coach: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><circle cx="8" cy="16" r="1"/><circle cx="16" cy="16" r="1"/></svg>'
+      };
+
+      var TABS = [
+        { id: 'dashboard', label: 'Dashboard', short: 'Home' },
+        { id: 'plan', label: '60-Day Plan', short: '60-Day' },
+        { id: 'workout', label: "Today's Workout", short: 'Workout' },
+        { id: 'exercises', label: 'Exercises', short: 'Library' },
+        { id: 'nutrition', label: 'Nutrition', short: 'Diet' },
+        { id: 'coach', label: 'AI Coach / Settings', short: 'AI / Set' }
+      ];
+
+      // =====================================================================
+      // 2. COMPREHENSIVE 11-POINT EXERCISE LIBRARY (24 CORE + 8 RECOVERY C1-C8)
+      // =====================================================================
+      var EXERCISES = {
+        // --- WARM-UP & MOBILITY (W1-W7) ---
+        W1: {
+          id: 'W1', cat: 'Warm-up & Mobility', name: 'Easy Jogging',
+          purpose: 'Gradually elevates heart rate, warms deep leg muscles, increases blood flow to tendons, and lubricates ankle, knee, and hip joints before harder running or shot put training.',
+          start: 'Stand tall on a flat, clear section of the mud/dirt ground with feet hip-width apart, shoulders dropped away from ears, elbows bent at ~90 degrees, and eyes looking 15–20 meters ahead.',
+          steps: [
+            'Start with 30 seconds of brisk walking to wake up the ankles and hips, then transition smoothly into a very slow, effortless jog.',
+            'Land softly on your midfoot directly underneath your hips rather than reaching far forward onto your heel.',
+            'Keep your arms swinging straight forward and backward from the shoulders (cheek to hip pocket) without crossing the center of your chest.',
+            'Maintain a relaxed, light cadence where you can comfortably speak full sentences without gasping.',
+            'Continue for the full 5–8 minutes, then walk briefly before starting W2 Leg Swings.'
+          ],
+          posture: 'Upright torso with a very slight forward lean from the ankles (not bending at the waist). Keep your jaw, neck, and fists unclenched.',
+          breathing: 'Deep, rhythmic breathing through nose and mouth (3 steps inhale, 3 steps exhale).',
+          rx: '5–8 minutes continuous easy pace (RPE 2–3)',
+          rest: 'None (move directly into dynamic mobility drills)',
+          mistakes: ['Starting too fast and turning the warm-up into a tiring race.', 'Heavy heel-striking on hard packed mud, increasing shin-splint stress.', 'Shrugging shoulders upward or clenching fists tightly.'],
+          safety: ['Scan the mud ground ahead for loose stones, potholes, or wet slippery patches before jogging.', 'Wear cushioned running shoes with decent tread grip.'],
+          mod: 'Alternate 1 minute of brisk walking with 1 minute of slow jogging if feeling stiff or fatigued.'
+        },
+        W2: {
+          id: 'W2', cat: 'Warm-up & Mobility', name: 'Leg Swings',
+          purpose: 'Dynamically opens up the hip flexors, hamstrings, glutes, and inner thighs (adductors) to unlock a longer, smoother running stride for 1600m and 100m.',
+          start: 'Stand sideways next to a fence, goalpost, or wall with one hand resting lightly for balance. Shift your weight firmly onto the inside supporting leg with a soft knee.',
+          steps: [
+            'Keep the outside swinging leg nearly straight (slight natural softness at the knee) and swing it forward toward hip height.',
+            'Let momentum carry the leg smoothly backward behind your body without arching your lower back.',
+            'Gradually increase the swing range over 10–12 smooth pendulum reps, then switch legs.',
+            'Turn to face the support with both hands resting lightly on it, and swing one leg side-to-side across the front of your body for 10–12 reps per leg.'
+          ],
+          posture: 'Keep torso tall, chest open, and abdominal muscles lightly braced so movement comes purely from the hip socket.',
+          breathing: 'Exhale gently as the leg swings upward; inhale naturally as it returns down.',
+          rx: '2 sets × 12 swings each leg (front-to-back & side-to-side)',
+          rest: '15–20 seconds between legs',
+          mistakes: ['Kicking violently beyond natural range, which can strain the hamstring.', 'Rounding or arching the lower back during forward/backward swings.'],
+          safety: ['Always perform after 3–5 minutes of W1 Easy Jogging, never on cold muscles.', 'Keep supporting foot planted firmly on dry, non-slippery dirt.'],
+          mod: 'Limit swing height to knee level and keep a slight bend in the swinging knee if hamstrings feel tight.'
+        },
+        W3: {
+          id: 'W3', cat: 'Warm-up & Mobility', name: 'High Knees',
+          purpose: 'Activates hip flexors, calves, and neuromuscular coordination while teaching rapid, elastic ground contact essential for 100m sprinting.',
+          start: 'Stand tall at the start of a flat, clear 20-meter mud lane with feet hip-width apart and elbows bent at 90 degrees.',
+          steps: [
+            'Drive your right knee sharply upward toward waist height while rising onto the ball of your left foot.',
+            'Keep your right ankle pulled up (toes pointing slightly upward toward your shin, not dangling down).',
+            'Snap the right foot straight down beneath your hips and immediately drive the left knee upward.',
+            'Pump opposite arms vigorously in sync with knee drives while moving forward slowly over 20 meters.'
+          ],
+          posture: 'Vertical spine, proud chest, eyes straight ahead—never lean your torso backward.',
+          breathing: 'Short, rhythmic breaths matched to step cadence; never hold your breath.',
+          rx: '2–3 sets × 20 meters',
+          rest: '30–45 seconds slow walk-back recovery',
+          mistakes: ['Leaning backward to fake higher knee lift.', 'Landing flat-footed or heavily on heels instead of the balls of the feet.'],
+          safety: ['Check the 20m lane for small rocks or ruts to prevent ankle twists.', 'Stop immediately if sharp hip flexor or Achilles discomfort occurs.'],
+          mod: 'Perform brisk Marching High Knees (zero bouncing impact) until hip strength improves.'
+        },
+        W4: {
+          id: 'W4', cat: 'Warm-up & Mobility', name: 'A-Skips',
+          purpose: 'Builds elastic ankle stiffness, proper sprint knee-drive angles, and rhythmic arm-leg synchronization directly transferable to the 100m sprint.',
+          start: 'Stand upright at the start of a flat 20-meter mud straightaway with feet together and elbows bent at 90 degrees.',
+          steps: [
+            'Perform a small, springy double-hop on your left foot while driving your right thigh parallel to the ground with toes pulled up.',
+            'Actively paw your right foot straight down beneath your hips (avoid kicking out far in front).',
+            'Immediately switch into a small hop on the right foot while driving the left thigh upward.',
+            'Maintain a light, musical skip rhythm for the full 20 meters, prioritizing form over forward speed.'
+          ],
+          posture: 'Head neutral, torso completely vertical, ankles dorsiflexed ("toes up") at the top of every knee drive.',
+          breathing: 'Relaxed, rhythmic breathing synchronized with every two skips.',
+          rx: '2–3 sets × 20 meters',
+          rest: '40–45 seconds walk-back recovery',
+          mistakes: ['Letting the lifted foot dangle downward with pointed toes.', 'Moving forward too fast and losing vertical posture.'],
+          safety: ['Avoid wet, muddy, or loose gravel patches where skipping push-off can slip.', 'Keep ground contacts light and bouncy.'],
+          mod: 'Practice stationary A-March in place holding lightly onto a fence until the rhythm feels natural.'
+        },
+        W5: {
+          id: 'W5', cat: 'Warm-up & Mobility', name: 'Walking Lunges',
+          purpose: 'Dynamically stretches hip flexors while activating glutes, quads, and single-leg stability required for running stride power and shot put balance.',
+          start: 'Stand tall with feet hip-width apart (like train tracks, not a tightrope), hands resting on hips.',
+          steps: [
+            'Take a controlled medium-long step forward with your right foot.',
+            'Lower your hips straight downward until both knees bend close to 90 degrees, with the back knee hovering 2–3 cm above the ground.',
+            'Drive firmly through your front right midfoot/heel to bring your back left foot forward into the next lunge step.',
+            'Alternate legs smoothly for the prescribed total steps.'
+          ],
+          posture: 'Chest lifted, shoulders back, front knee aligned directly over the 2nd/3rd toe (never collapsing inward).',
+          breathing: 'Inhale as you step forward and lower down; exhale as you drive upward.',
+          rx: '2 sets × 10–12 steps total (5–6 per leg)',
+          rest: '30 seconds between sets',
+          mistakes: ['Front knee collapsing inward or shooting far past toes.', 'Dropping the back knee forcefully onto hard dirt.'],
+          safety: ['Scan the dirt path so your back knee does not hit sharp stones.', 'Keep feet hip-width apart for lateral stability.'],
+          mod: 'Perform shallow half-depth lunges if knees feel tight or sensitive.'
+        },
+        W6: {
+          id: 'W6', cat: 'Warm-up & Mobility', name: 'Ankle Mobility',
+          purpose: 'Improves ankle dorsiflexion and joint control, lowering the risk of ankle sprains, Achilles tightness, and shin splints on uneven mud tracks.',
+          start: 'Kneel in a half-kneeling stance with your right foot flat on the ground and left knee resting on a folded cloth/mat on the dirt.',
+          steps: [
+            'Keep your front right heel firmly glued to the ground throughout the entire movement.',
+            'Slowly push your right knee forward over your toes until you feel a comfortable stretch in the back of the ankle/calf.',
+            'Hold at end range for 2 seconds, return to start, and repeat for 10 slow pulses.',
+            'Stand up and draw 10 slow, wide circles clockwise and counter-clockwise with each ankle.'
+          ],
+          posture: 'Upright torso with front heel flat down—never allow the heel to pop upward.',
+          breathing: 'Slow, steady breaths; exhale gently as you press the knee forward.',
+          rx: '2 sets × 10 knee pulses + 10 circles per ankle',
+          rest: '15 seconds between sides',
+          mistakes: ['Allowing the front heel to lift off the ground.', 'Bouncing aggressively into sharp front-ankle pinching.'],
+          safety: ['Pad the kneeling knee with cloth or grass on rough dirt.', 'Keep the stretch mild-to-moderate, never painful.'],
+          mod: 'Perform seated ankle alphabets and standing calf stretches if kneeling is uncomfortable.'
+        },
+        W7: {
+          id: 'W7', cat: 'Warm-up & Mobility', name: 'Relaxed Strides',
+          purpose: 'Bridges warm-up drills and fast running by rehearsing smooth, fast, tension-free sprint mechanics at 75–85% effort.',
+          start: 'Stand at the start of a flat, dry, clear 60–80 meter mud straightaway with feet staggered.',
+          steps: [
+            'Accelerate gradually over the first 20 meters up to roughly 80% of your top speed.',
+            'Hold a tall, relaxed, floating sprint posture for 30–40 meters—focus on quick smooth turnover without straining.',
+            'Gradually decelerate over the final 15–20 meters; never slam on the brakes.',
+            'Walk slowly back to the start line to recover fully before the next stride.'
+          ],
+          posture: 'Tall spine, relaxed face/jaw and shoulders, high hips, smooth full-range arm swing.',
+          breathing: 'Easy, unrestricted breathing throughout the stride.',
+          rx: '3–4 strides × 60–80 meters at 75–85% effort',
+          rest: '60–90 seconds slow walk-back recovery',
+          mistakes: ['Turning strides into 100% all-out exhausting sprints.', 'Stopping abruptly at the finish line.'],
+          safety: ['Confirm the full 80m lane is dry, flat, and clear of stones or walkers.', 'Stop immediately if any hamstring tightness appears.'],
+          mod: 'Shorten distance to 40–50m at a smooth 70% brisk pace.'
+        },
+
+        // --- STRENGTH & CORE (S1-S8) ---
+        S1: {
+          id: 'S1', cat: 'Strength & Core', name: 'Bodyweight Squats',
+          purpose: 'Builds foundational quadriceps, glute, and adductor strength needed for explosive 100m start drive, 1600m leg endurance, and shot put leg drive.',
+          start: 'Stand tall with feet slightly wider than shoulder-width, toes turned out 10–15 degrees, hands extended forward or across chest.',
+          steps: [
+            'Initiate by pushing your hips slightly back while bending both knees together.',
+            'Lower smoothly over 2–3 seconds until your thighs are at least parallel to the ground.',
+            'Keep weight evenly spread across the whole foot (big toe, pinky toe, and heel).',
+            'Drive forcefully through the ground to stand tall and squeeze glutes at the top.'
+          ],
+          posture: 'Chest lifted proud, natural neutral lower back curve, knees tracking cleanly over toes.',
+          breathing: 'Inhale deeply as you lower down; exhale steadily as you push up.',
+          rx: '3–4 sets × 12–15 repetitions',
+          rest: '60 seconds between sets',
+          mistakes: ['Knees caving inward during ascent.', 'Heels lifting off the ground or lower back rounding sharply at the bottom.'],
+          safety: ['Find flat, level dirt footing before starting.', 'Stop squat depth just above the point where your lower back tucks under.'],
+          mod: 'Squat to a sturdy bench or perform controlled half-depth squats.'
+        },
+        S2: {
+          id: 'S2', cat: 'Strength & Core', name: 'Reverse Lunges',
+          purpose: 'Develops single-leg strength, hip stability, and deceleration control while placing less shear stress on the knees than forward lunges.',
+          start: 'Stand tall with feet hip-width apart, core lightly braced, hands on hips.',
+          steps: [
+            'Step your right foot straight backward about 2–2.5 feet onto the ball of your foot.',
+            'Lower your hips vertically until your front left thigh is parallel to the ground and back knee hovers 2–3 cm above the dirt.',
+            'Drive through your front left heel and midfoot to return your right foot cleanly to start.',
+            'Complete all reps on one leg or alternate legs with full control.'
+          ],
+          posture: 'Torso upright with minimal forward lean; front shin stays nearly vertical.',
+          breathing: 'Inhale while stepping back and lowering; exhale as you drive back up.',
+          rx: '3 sets × 10 repetitions per leg',
+          rest: '60 seconds between sets',
+          mistakes: ['Stepping onto a narrow tightrope line causing wobble.', 'Pushing off the back toes instead of the front working leg.'],
+          safety: ['Check ground behind you is clear of stones or ruts before stepping back.', 'Control the descent so the back knee never slams into dirt.'],
+          mod: 'Hold lightly onto a pole or wall for balance and reduce lunge depth.'
+        },
+        S3: {
+          id: 'S3', cat: 'Strength & Core', name: 'Glute Bridges',
+          purpose: 'Strengthens the posterior chain (glutes and hamstrings), protecting against hamstring pulls during 100m sprints and improving hip-extension speed.',
+          start: 'Lie flat on your back on a mat or folded cloth on the ground, knees bent at ~90 degrees, feet flat hip-width apart, arms resting by sides.',
+          steps: [
+            'Brace your core gently so your lower back rests flat against the mat.',
+            'Drive through both heels to lift your hips upward until knees, hips, and shoulders form a straight diagonal line.',
+            'Squeeze your glutes firmly for 2 full seconds at the top without arching your lower back.',
+            'Lower hips smoothly back down over 2–3 seconds.'
+          ],
+          posture: 'Ribcage down, pelvis neutral at top—avoid hyperextending the lower back.',
+          breathing: 'Exhale as you lift and squeeze; inhale as you lower slowly.',
+          rx: '3 sets × 15 repetitions (2-sec top hold)',
+          rest: '45–60 seconds between sets',
+          mistakes: ['Over-arching the lower back instead of squeezing glutes.', 'Placing feet too far forward (causes hamstring cramping).'],
+          safety: ['Use a clean mat or folded cloth on dirt for back comfort.', 'If hamstrings cramp, slide heels slightly closer to glutes.'],
+          mod: 'Use a 1-second hold and smaller hip-lift range.'
+        },
+        S4: {
+          id: 'S4', cat: 'Strength & Core', name: 'Calf Raises',
+          purpose: 'Fortifies gastrocnemius, soleus, and Achilles tendon stiffness to prevent shin splints and sharpen elastic running push-off.',
+          start: 'Stand tall with feet hip-width apart on flat ground (or balls of feet on a stable low edge), hands lightly touching a wall/post.',
+          steps: [
+            'Press straight up onto the balls of your feet as high as possible, keeping weight evenly across big and little toes.',
+            'Pause solidly at peak height for 1–2 seconds.',
+            'Lower your heels slowly over 3 full seconds back to the ground.',
+            'Repeat smoothly without bouncing.'
+          ],
+          posture: 'Knees straight (not harshly locked), body rising vertically like an elevator.',
+          breathing: 'Exhale on the way up; inhale during the slow 3-second lowering.',
+          rx: '3 sets × 15–20 repetitions',
+          rest: '45 seconds between sets',
+          mistakes: ['Bouncing rapidly using momentum.', 'Rolling ankles outward onto pinky toes.'],
+          safety: ['Never use unstable bricks or loose rocks.', 'Stop if sharp Achilles tendon pain develops.'],
+          mod: 'Reduce to 2 sets × 12 reps using two-hand wall support.'
+        },
+        S5: {
+          id: 'S5', cat: 'Strength & Core', name: 'Push-ups',
+          purpose: 'Builds chest, front-shoulder, triceps, and core stability—directly translating to explosive upper-body punching power in the 7.50 kg shot put.',
+          start: 'Start in a high plank with hands slightly wider than shoulder-width, fingers spread wide, wrists under shoulders, and body in a straight line.',
+          steps: [
+            'Brace abs and glutes tightly so hips do not sag toward the dirt.',
+            'Bend elbows at roughly a 45-degree angle from your torso (arrow shape, not wide T-shape) to lower your chest within 2–3 cm of the ground.',
+            'Pause briefly with full tension at the bottom.',
+            'Push the ground away forcefully until elbows reach full extension.'
+          ],
+          posture: 'Straight plank line from ears to ankles; look slightly ahead of your hands.',
+          breathing: 'Inhale as you lower down; exhale forcefully as you press up.',
+          rx: '3–4 sets × 10–15 repetitions',
+          rest: '60–75 seconds between sets',
+          mistakes: ['Hips sagging downward or piking up.', 'Flaring elbows out 90° and straining shoulder joints.'],
+          safety: ['Clear sharp pebbles under palms before starting.', 'Keep descent controlled—never drop chest onto ground.'],
+          mod: 'Incline push-ups with hands on a sturdy bench/wall, or knee push-ups.'
+        },
+        S6: {
+          id: 'S6', cat: 'Strength & Core', name: 'Plank',
+          purpose: 'Trains anti-extension core endurance to keep your pelvis locked during late-stage 1600m fatigue and transfer leg drive into shot put throws.',
+          start: 'Lie face down on a mat/cloth, prop onto your forearms with elbows directly beneath shoulders, and tuck toes under.',
+          steps: [
+            'Lift knees and hips off the ground so your body forms one rigid straight line.',
+            'Gently pull elbows toward your toes (without moving them) to engage deep abs and lats.',
+            'Squeeze glutes and quads tightly while breathing steadily.',
+            'Hold strictly with clean posture for the target time.'
+          ],
+          posture: 'Neutral head looking between forearms, ribs tucked down, zero lower-back sag.',
+          breathing: 'Controlled, steady breaths throughout the hold—never hold your breath.',
+          rx: '3 sets × 30–45 seconds hold',
+          rest: '45 seconds between sets',
+          mistakes: ['Letting the lower back dip as abs fatigue.', 'Piking hips high into an upside-down V.'],
+          safety: ['End the set immediately if you feel lower-back strain instead of abdominal tension.', 'Pad forearms on rough dirt.'],
+          mod: 'Perform forearm plank from knees.'
+        },
+        S7: {
+          id: 'S7', cat: 'Strength & Core', name: 'Side Plank',
+          purpose: 'Strengthens obliques and lateral hip stabilizers (gluteus medius) to prevent hip drop during running and rotational shot put torque.',
+          start: 'Lie on your right side on a mat with legs stacked straight and right elbow directly under your right shoulder.',
+          steps: [
+            'Brace your core and lift your hips off the ground into a straight diagonal line from head to ankles.',
+            'Rest your top hand on your hip or reach straight upward.',
+            'Hold steady without letting your top hip roll forward or sag downward.',
+            'Lower smoothly and repeat on the left side.'
+          ],
+          posture: 'Chest open forward, ear aligned over shoulder, hips stacked vertically.',
+          breathing: 'Smooth, steady breaths throughout.',
+          rx: '2–3 sets × 25–30 seconds per side',
+          rest: '30–45 seconds between sides',
+          mistakes: ['Elbow placed too far out from under the shoulder.', 'Hips sagging toward ground or twisting forward.'],
+          safety: ['Use a folded cloth/mat under elbow and bottom ankle.', 'Stop if shoulder discomfort occurs.'],
+          mod: 'Bend knees at 90 degrees and perform Side Plank from knees.'
+        },
+        S8: {
+          id: 'S8', cat: 'Strength & Core', name: 'Bird Dog',
+          purpose: 'Enhances cross-body spinal stability, lumbar protection, and opposite hip-shoulder coordination.',
+          start: 'Begin on hands and knees (tabletop position) on a mat with wrists under shoulders and knees under hips.',
+          steps: [
+            'Brace core lightly to keep your lower back completely flat (like balancing a glass of water on it).',
+            'Simultaneously reach your right arm straight forward and left leg straight backward until parallel to the ground.',
+            'Hold for 2 full seconds while squeezing your extended glute.',
+            'Return slowly to tabletop and switch to left arm + right leg.'
+          ],
+          posture: 'Pelvis completely level (do not hike lifted hip upward), eyes looking down.',
+          breathing: 'Exhale slowly as you extend; inhale as you return.',
+          rx: '3 sets × 8–10 slow reps per side',
+          rest: '30–45 seconds between sets',
+          mistakes: ['Kicking the leg too high and arching the lower back.', 'Rushing reps with momentum.'],
+          safety: ['Pad knees on dirt ground.', 'Keep movements slow and deliberate.'],
+          mod: 'Extend only one leg at a time with both hands staying on the mat.'
+        },
+
+        // --- RUNNING (R1-R6) ---
+        R1: {
+          id: 'R1', cat: 'Running', name: 'Easy Conversational Running',
+          purpose: 'Builds aerobic capillary density, heart-lung efficiency, and fat metabolism so you recover faster between hard intervals and hold pace in the 1600m.',
+          start: 'Start after completing dynamic warm-up drills (W1–W6) on your measured mud loop or flat road shoulder.',
+          steps: [
+            'Settle into a comfortable, sustainable rhythm at RPE 3–4 (you can speak 1–2 full sentences comfortably).',
+            'Focus on light, quiet midfoot landings beneath your hips at ~165–175 steps per minute.',
+            'Keep shoulders relaxed and arms swinging naturally without tension.',
+            'Ease down slightly in the final 2 minutes to transition smoothly into cooldown recovery (C1–C4).'
+          ],
+          posture: 'Tall spine, slight ankle lean, gaze 15–20 meters ahead.',
+          breathing: 'Deep, rhythmic breathing; if you start gasping, slow your pace immediately.',
+          rx: '20–35 minutes continuous easy pace (RPE 3–4)',
+          rest: 'None during run; complete matched cooldown (C1–C4) afterward',
+          mistakes: ['Running easy days too fast ("gray zone" fatigue).', 'Racing training partners when the goal is aerobic base.'],
+          safety: ['Stay alert for uneven ruts, stones, or traffic near road edges.', 'Hydrate well before and after in warm weather.'],
+          mod: 'Use a Run/Walk pattern (4 min easy jog + 1 min brisk walk).'
+        },
+        R2: {
+          id: 'R2', cat: 'Running', name: '400m Intervals',
+          purpose: 'Develops 1600m race-specific pace sense, VO2 max, and lactate clearance to bring 1600m timing down toward sub-5:30.',
+          start: 'Stand behind the 400m start line on a flat measured mud track after full warm-up (W1–W7).',
+          steps: [
+            'Accelerate smoothly over the first 30m into your controlled target 400m pace (RPE 7–8, NOT an all-out 100m sprint).',
+            'Hold even, steady speed across all four quadrants of the lap.',
+            'Cross the 400m finish line tall and immediately shift into a slow recovery walk/jog.',
+            'Start the next rep strictly after the full rest period completes.'
+          ],
+          posture: 'Strong upright torso, crisp knee lift, relaxed hands and jaw.',
+          breathing: 'Forceful rhythmic breathing (2 steps inhale, 2 steps exhale).',
+          rx: '4–6 reps × 400m at target 1600m pace (RPE 7–8)',
+          rest: '90–120 seconds slow walk/jog between reps',
+          mistakes: ['Blasting rep 1 ten seconds too fast and crashing on reps 3–4.', 'Standing completely still or sitting down immediately after finishing a rep.'],
+          safety: ['Inspect mud track curves for loose dirt or puddles before fast cornering.', 'Stop early if sharp calf/hamstring tightness develops.'],
+          mod: 'Do 3–4 reps at RPE 6–7 with a full 2-minute rest.'
+        },
+        R3: {
+          id: 'R3', cat: 'Running', name: '600m Intervals',
+          purpose: 'Builds sustained middle-distance mental toughness and threshold endurance to hold strong pace through laps 2 and 3 of the 1600m Bharti test.',
+          start: 'Line up at the designated mark on a measured mud track after full warm-up (W1–W7).',
+          steps: [
+            'Settle smoothly into a controlled hard rhythm slightly slower than 400m interval pace (RPE 7–8).',
+            'Keep stride length smooth and torso upright as you pass the 400m mark into the final 200m.',
+            'Finish strong without flailing arms or slouching.',
+            'Walk slowly during the entire rest interval to clear lactate.'
+          ],
+          posture: 'High hips, steady arm drive, tall chest through the final 150m.',
+          breathing: 'Strong, steady exhale on effort; keep shoulders loose.',
+          rx: '3–4 reps × 600m at controlled hard effort (RPE 7–8)',
+          rest: '2–2.5 minutes slow walk recovery',
+          mistakes: ['Starting at 200m sprint speed and fading severely after 350m.', 'Cutting rest intervals short prematurely.'],
+          safety: ['Avoid aggressive leaning into damp or dusty mud curves.', 'Requires full W1–W7 warm-up beforehand.'],
+          mod: 'Perform 500m intervals or 3 × 600m at RPE 6–7.'
+        },
+        R4: {
+          id: 'R4', cat: 'Running', name: '200m Repetitions',
+          purpose: 'Builds neuromuscular speed-endurance, elastic stride efficiency, and closing-kick speed for both 100m and the final lap of the 1600m.',
+          start: 'Staggered standing start at the 200m mark after complete dynamic warm-up and W7 strides.',
+          steps: [
+            'Accelerate smoothly over the first 40m up to ~85–90% speed (RPE 7–8).',
+            'Hold fast, relaxed, elastic stride mechanics through the curve and straightaway.',
+            'Cross the finish mark tall, then decelerate smoothly over 25–30m.',
+            'Walk back calmly for full recovery before the next rep.'
+          ],
+          posture: 'High hip carriage, rapid ground contact, elbows driving straight backward.',
+          breathing: 'Fast rhythmic breaths with a relaxed face and neck.',
+          rx: '4–6 reps × 200m at 85–90% effort (RPE 7–8)',
+          rest: '90–120 seconds slow walk recovery',
+          mistakes: ['Straining neck and shoulders to force extra speed.', 'Overstriding and braking on heels when fatigued.'],
+          safety: ['Confirm dry, firm mud traction before starting.', 'Never perform if hamstrings feel tight or sore.'],
+          mod: 'Run 150m reps at 80% effort with 2 minutes rest.'
+        },
+        R5: {
+          id: 'R5', cat: 'Running', name: 'Sprint Acceleration',
+          purpose: 'Develops explosive first-step drive, forward shin angles, and horizontal power crucial for the first 30m of the 100m sprint.',
+          start: 'Two-point standing sprint start on a firm, flat mud straightaway: front foot behind line, knees bent, torso leaned forward ~45°, opposite arm forward.',
+          steps: [
+            'Drive aggressively out of the stance by pushing the ground backward with your front leg.',
+            'Keep your body angle low for the first 10–15m, gradually rising upright by 25–30m.',
+            'Pump arms vigorously with full range (cheek to hip pocket).',
+            'Smoothly shut down effort after 30–40m and walk back for complete nervous-system recovery.'
+          ],
+          posture: 'Straight line from back heel through spine to head during the initial drive—never pop straight up on step one.',
+          breathing: 'Short brace for the first 3–4 explosive steps, followed by forceful rhythmic exhales.',
+          rx: '4–6 reps × 30–40m at 85–95% effort (RPE 8)',
+          rest: '2 minutes full walk-back recovery',
+          mistakes: ['Popping head and chest upright immediately on step one.', 'Taking short rest, turning speed work into endurance fatigue.'],
+          safety: ['CRITICAL MUD SAFETY: NEVER perform explosive sprint starts on wet, slippery, loose sand, or uneven mud.', 'Requires full 12–15 min warm-up (W1–W7) beforehand.'],
+          mod: 'Perform 20m falling starts at 80% effort on firm packed dirt/grass.'
+        },
+        R6: {
+          id: 'R6', cat: 'Running', name: 'Short Sprint',
+          purpose: 'Builds maximum velocity mechanics, stride frequency, and top-end speed for the 100m Bharti test without excessive nervous-system fatigue.',
+          start: 'Athletic standing sprint start on a clear, flat, dry 60–80m mud track straightaway.',
+          steps: [
+            'Accelerate powerfully through 0–30m into upright top-speed sprinting mechanics.',
+            'From 30–60/80m, step sharply downward beneath your hips with high knee lift and relaxed shoulders.',
+            'Run tall past the finish cone before decelerating smoothly over 20m.',
+            'Take the full rest interval so every sprint stays crisp and high quality.'
+          ],
+          posture: 'Tall, proud torso at top speed, neutral head, dorsiflexed ankles, unclenched hands.',
+          breathing: 'Smooth, powerful exhalations; keep jaw completely relaxed.',
+          rx: '3–4 reps × 60–80m at 90–95% effort (RPE 8–9)',
+          rest: '2.5–3 minutes full rest between reps',
+          mistakes: ['Clenching fists and shrugging shoulders at top speed.', 'Overstriding far in front of your hips.'],
+          safety: ['Inspect the entire 80m mud lane for stones, ruts, or wet patches.', 'If mud is wet/slippery or Readiness is Yellow/Red, replace with W7 Relaxed Strides.'],
+          mod: 'Run 50m sprints at 85% effort with 3 minutes rest.'
+        },
+
+        // --- SHOT PUT 7.50 KG (P1-P3) ---
+        P1: {
+          id: 'P1', cat: 'Shot Put (7.50 kg)', name: 'Shot Put Grip and Starting Position',
+          purpose: 'Establishes safe, legal neck-tucked shot placement so force transfers from legs and hips through the wrist without shoulder or elbow injury.',
+          start: 'Stand at the back/center of a dry, clear throwing circle holding the 7.50 kg iron shot.',
+          steps: [
+            'Rest the 7.50 kg shot at the base of your middle three fingers (index, middle, ring)—never deep in the palm—with thumb and pinky supporting the sides.',
+            'Press the shot firmly into the hollow of your neck just beneath your jawline/ear ("clean palm, dirty neck").',
+            'Lift your throwing elbow out to roughly 45 degrees away from your torso (do not drop it against your ribs).',
+            'Stand sideways to the throwing sector with feet wider than shoulder-width, knees bent, and ~70% weight loaded on your back leg.'
+          ],
+          posture: 'Strong athletic half-squat stance, non-throwing arm reaching across chest for balance, eyes focused on the throwing sector.',
+          breathing: 'Deep inhale as you set the shot firmly against your neck and load your back hip.',
+          rx: '3–4 sets × 5 dry holds & stance setups (no release)',
+          rest: '30–45 seconds between sets',
+          mistakes: ['Letting the shot drift away from the neck before pushing (illegal and strains shoulder/elbow).', 'Dropping the throwing elbow down against the ribcage.'],
+          safety: ['COACH SUPERVISION RECOMMENDED: Have a qualified coach verify grip and wrist angle with the 7.50 kg shot.', 'Keep hands and shot dry using chalk/dust; never grip a wet muddy shot.'],
+          mod: 'Practice grip and stance drills using a lighter 4–5 kg shot or medicine ball first.'
+        },
+        P2: {
+          id: 'P2', cat: 'Shot Put (7.50 kg)', name: 'Shot Put Footwork and Balance',
+          purpose: 'Trains lower-body rotational hip drive ("chin-knee-toe" alignment) and front-leg blocking stability so power comes from the ground rather than just the arm.',
+          start: 'Assume the standing power position (P1) sideways to the sector, knees bent, weight loaded on back leg.',
+          steps: [
+            'Pivot cleanly on the ball of your back foot, driving your back knee and hip forward toward the throwing sector.',
+            'Keep your shoulders slightly closed backward as your hips open first (hip-shoulder separation).',
+            'Brace firmly against your front left leg ("block") so horizontal momentum shoots upward into your chest.',
+            'Freeze at the delivery position with shot still against neck, verify balance, and reset.'
+          ],
+          posture: 'Chin, knee, and toe of the back leg aligned over the base; front leg firms up as a solid post at delivery.',
+          breathing: 'Inhale during load; sharp exhale as hips drive forward.',
+          rx: '3 sets × 6 shadow footwork drills',
+          rest: '45 seconds between sets',
+          mistakes: ['Spinning upper body around before the back hip and knee drive forward.', 'Collapsing the front knee instead of blocking firmly.'],
+          safety: ['Ensure throwing circle/mud ground is flat, dry, and free of loose pebbles.', 'Train under coach supervision to prevent lower-back twisting strain.'],
+          mod: 'Perform empty-handed (or holding a 1 kg ball) until footwork balance feels automatic.'
+        },
+        P3: {
+          id: 'P3', cat: 'Shot Put (7.50 kg)', name: 'Controlled Technical Throws',
+          purpose: 'Integrates leg drive, hip rotation, chest lift, and explosive ~40-degree wrist punch to maximize 7.50 kg shot put distance safely.',
+          start: 'Set up in standing power position (P1) with the 7.50 kg shot tucked securely under your jawline and the entire sector clear.',
+          steps: [
+            'Load weight smoothly onto your bent back leg while keeping torso coiled.',
+            'Drive your back hip and knee forward (P2), then lift your chest aggressively toward a ~40-degree launch angle.',
+            'Punch your throwing arm straight outward from the neck, finishing with thumb pointing downward and fingers flicking behind the shot.',
+            'Reverse feet if needed to stay behind the toe board/line and watch the shot land completely before retrieving.'
+          ],
+          posture: 'Eyes looking upward at ~40 degrees at release; never look down at the ground.',
+          breathing: 'Deep inhale during set-up; explosive forceful exhale upon punching the shot.',
+          rx: '6–10 controlled technical throws at 80–90% effort (RPE 7–8)',
+          rest: '60–90 seconds between throws (retrieve and reset calmly)',
+          mistakes: ['Dropping the elbow and throwing the shot like a cricket ball (causes severe elbow/shoulder injury).', 'Releasing flat (<25 degrees) instead of punching upward at ~40 degrees.'],
+          safety: ['MANDATORY SAFETY: Verify ZERO people are anywhere near the landing sector before lifting the 7.50 kg shot.', 'Seek qualified coach supervision for technical feedback. Never do high-volume fatigue throwing.'],
+          mod: 'Perform standing chest passes with a light ball or 60–70% technical puts focusing solely on 40° trajectory.'
+        },
+
+        // --- POST-WORKOUT RECOVERY & COOLDOWN EXERCISES (C1-C8) ---
+        C1: {
+          id: 'C1', cat: 'Recovery & Cooldown', name: 'Slow Walk-Down & Nasal Breathing',
+          purpose: 'Safely lowers heart rate, clears blood pooling from the legs after running/intervals, and shifts the nervous system from fight-or-flight into recovery mode.',
+          start: 'Immediately after finishing your final run or interval lap, keep moving at a slow, relaxed walk on the flat mud edge.',
+          steps: [
+            'Walk slowly and loosely for 3–5 full minutes; never stop dead or sit down right after hard running.',
+            'Drop your shoulders and shake out your arms and hands gently.',
+            'Inhale deeply through your nose for 4 seconds, expanding your belly (not just your chest).',
+            'Exhale slowly through pursed lips for 6 seconds to actively slow your heart rate.'
+          ],
+          posture: 'Tall, completely relaxed upright posture with loose arms and soft jaw.',
+          breathing: '4-second nasal inhale, 6-second slow mouth exhale.',
+          rx: '3–5 minutes slow walk',
+          rest: 'Transition calmly into static stretches',
+          mistakes: ['Sitting or lying straight down right after a 400m/600m interval.', 'Taking short, shallow panic breaths instead of long exhales.'],
+          safety: ['Stay on clear level ground while catching your breath.', 'If you feel dizzy or faint, tell a training partner and sit/lie down safely with legs elevated.'],
+          mod: 'Walk even slower in the shade with small sips of water if the weather is hot.'
+        },
+        C2: {
+          id: 'C2', cat: 'Recovery & Cooldown', name: 'Wall/Ground Calf & Achilles Stretch',
+          purpose: 'Releases tight gastrocnemius and soleus calf muscles after 1600m running, intervals, or sprinting to prevent Achilles stiffness and shin splints.',
+          start: 'Face a wall, fence, or pole with both palms resting at chest height. Step one foot straight back about 2 feet.',
+          steps: [
+            'Keep your back leg straight and press its heel firmly flat into the ground until you feel a mild-to-moderate stretch in the upper calf.',
+            'Hold completely still for 30 seconds while breathing steadily.',
+            'Slightly bend the back knee (keeping heel glued down) and hold 20 seconds to target the deeper soleus and Achilles.',
+            'Switch legs and repeat both positions.'
+          ],
+          posture: 'Both feet pointing straight forward (not turned outward), torso tall leaning gently into support.',
+          breathing: 'Slow, deep exhales to help the calf muscle let go of tension.',
+          rx: '2 × 30s straight-knee + 20s bent-knee per leg',
+          rest: '10 seconds while switching legs',
+          mistakes: ['Bouncing back and forth aggressively.', 'Letting the back heel pop off the ground or foot turn sideways.'],
+          safety: ['Stretch to mild tension only (5/10), never sharp burning pain.', 'Check ground under shoes so supporting foot does not slip.'],
+          mod: 'Use a towel or strap looped around the ball of your foot while seated.'
+        },
+        C3: {
+          id: 'C3', cat: 'Recovery & Cooldown', name: 'Seated Hamstring Decompression Sweep',
+          purpose: 'Gently lengthens tight hamstrings after 1600m intervals and sprints, reducing post-run lower-back pull and next-day stiffness.',
+          start: 'Sit cleanly on a mat or folded cloth on the ground with your left leg extended straight forward and right foot tucked comfortably against your inner left thigh.',
+          steps: [
+            'Sit tall on your sit-bones with chest lifted and toes of the extended left foot gently pointing upward.',
+            'Hinge forward slowly from your hips (not rounding your upper back) walking hands down toward your shin or ankle.',
+            'Stop at the first comfortable stretch along the back of the thigh and hold smoothly for 30 seconds.',
+            'Slowly rise up, switch legs, and repeat on the right side.'
+          ],
+          posture: 'Long, neutral spine hinging at the hips—never yank your head down toward your knee.',
+          breathing: 'Inhale tall; exhale gently to relax slightly deeper into the hinge.',
+          rx: '2 × 30 seconds hold per leg',
+          rest: '10 seconds between legs',
+          mistakes: ['Forcing hands past toes by violently rounding the lower back.', 'Bouncing to force extra reach.'],
+          safety: ['Keep a tiny soft micro-bend in the extended knee if behind-the-knee feels strained.', 'Use a clean mat on dirt ground.'],
+          mod: 'Perform a standing single-leg heel-prop hamstring stretch on a low step.'
+        },
+        C4: {
+          id: 'C4', cat: 'Recovery & Cooldown', name: 'Standing Quad & Kneeling Hip Flexor Release',
+          purpose: 'Restores front-thigh (quadriceps) and hip-flexor length after running, squats, and lunges, protecting knees and unlocking full hip extension.',
+          start: 'Stand next to a wall or fence for light balance with one hand.',
+          steps: [
+            'Bend your right knee behind you, grab your ankle/top of foot gently with your right hand, and bring the heel toward your glute.',
+            'Keep both knees side-by-side and gently tuck your tailbone under until you feel a stretch down the front of your thigh. Hold 30 seconds per leg.',
+            'Next, drop into a half-kneeling stance (back knee padded on cloth), tuck pelvis under, and lean hips forward slightly for 30 seconds per side.'
+          ],
+          posture: 'Tall chest, ribs down, zero lower-back arching during either stretch.',
+          breathing: 'Slow, calm breathing with long relaxed exhales.',
+          rx: '2 × 30s quad + 30s hip flexor per side',
+          rest: '10 seconds switching sides',
+          mistakes: ['Arching the lower back aggressively to fake a deeper hip stretch.', 'Pulling the knee far out to the side during the quad stretch.'],
+          safety: ['Pad the kneeling knee on rough dirt ground.', 'Keep steady light wall balance so you do not hop or twist an ankle.'],
+          mod: 'Skip kneeling if uncomfortable; perform both stretches standing with wall support.'
+        },
+        C5: {
+          id: 'C5', cat: 'Recovery & Cooldown', name: 'Cross-Body Shoulder & Rear Delt Stretch',
+          purpose: 'Releases tension in the throwing shoulder, rear deltoid, and upper back after 7.50 kg shot put practice and push-ups.',
+          start: 'Stand or sit tall with shoulders dropped low and spine upright.',
+          steps: [
+            'Bring your right arm straight across the front of your chest at shoulder height.',
+            'Use your left forearm/hand to gently draw your right upper arm closer toward your chest (place pressure on the upper arm or forearm, never directly on the elbow joint).',
+            'Keep your right shoulder blade pulled gently down away from your ear and hold for 30 seconds.',
+            'Release slowly, shake arms out, and repeat on the left side.'
+          ],
+          posture: 'Torso facing straight forward—do not twist your chest away from the stretch.',
+          breathing: 'Relaxed, steady breathing; exhale to soften shoulder tension.',
+          rx: '2 × 30 seconds per arm',
+          rest: '10 seconds between sides',
+          mistakes: ['Shrugging the stretched shoulder up toward your chin.', 'Pressing hard directly against the elbow joint.'],
+          safety: ['Keep the pull gentle and comfortable, especially after heavy 7.50 kg throws.', 'Stop if sharp pinching occurs in the front of the shoulder.'],
+          mod: 'Perform seated against a wall to keep torso perfectly aligned.'
+        },
+        C6: {
+          id: 'C6', cat: 'Recovery & Cooldown', name: 'Overhead Triceps & Wrist/Forearm Release',
+          purpose: 'Decompresses triceps, wrists, and forearm flexors heavily loaded during 7.50 kg shot put punching and finger-flick release.',
+          start: 'Stand tall with feet hip-width apart and core lightly braced.',
+          steps: [
+            'Raise your right arm overhead, bend the elbow so your hand reaches down between your shoulder blades, and gently guide the elbow back with your left hand. Hold 25 seconds per arm.',
+            'Next, extend your right arm straight forward palm-up, and gently draw fingers back toward your wrist with your left hand to stretch forearm flexors. Hold 25 seconds.',
+            'Flip palm downward and gently curl wrist down for 20 seconds, then repeat on left arm.'
+          ],
+          posture: 'Keep head upright and ribcage tucked down (avoid jutting ribs forward).',
+          breathing: 'Slow, easy nasal breathing throughout.',
+          rx: '2 × 25s triceps + 25s forearm per arm',
+          rest: '10 seconds switching arms',
+          mistakes: ['Pushing the head sharply forward with the overhead arm.', 'Yank-stretching fingers too hard during wrist release.'],
+          safety: ['Be extra gentle on wrists after holding the 7.50 kg iron shot.', 'Release immediately if tingling or numbness occurs.'],
+          mod: 'Use very light finger pressure and shorter 15-second holds.'
+        },
+        C7: {
+          id: 'C7', cat: 'Recovery & Cooldown', name: 'Figure-4 Glute & Lower-Back Release',
+          purpose: 'Releases deep glute and piriformis tightness after sprinting, squats, and lunges, taking pressure off the lower back and sciatic line.',
+          start: 'Lie flat on your back on a mat/cloth with both knees bent and feet flat on the ground.',
+          steps: [
+            'Cross your right ankle smoothly over your left knee, forming a "4" shape with your legs.',
+            'Thread both hands behind your left thigh and gently pull your left knee toward your chest until you feel a comfortable stretch in the right glute/hip.',
+            'Keep your head and shoulders resting flat on the mat and hold smoothly for 30 seconds.',
+            'Lower feet down, switch to left ankle over right knee, and repeat.'
+          ],
+          posture: 'Head, neck, and lower back relaxed flat against the mat.',
+          breathing: 'Long, slow exhales to relax the deep hip muscles.',
+          rx: '2 × 30 seconds per side',
+          rest: '10 seconds switching sides',
+          mistakes: ['Lifting head and straining the neck to reach the thigh.', 'Forcing the crossed knee away with sharp twisting force.'],
+          safety: ['If you feel knee pain in the crossed leg, flex your ankle firmly (pull toes back) to protect the knee.', 'Use a clean mat on dirt.'],
+          mod: 'Perform seated on a chair/bench crossing one ankle over the opposite knee and leaning forward gently.'
+        },
+        C8: {
+          id: 'C8', cat: 'Recovery & Cooldown', name: "Child's Pose & Gentle Cobra Spine Reset",
+          purpose: 'Balances spinal decompression and abdominal/hip opening after core work (planks, bird dogs), strength circuits, and active recovery sessions.',
+          start: 'Kneel on a mat/cloth on the ground with big toes touching and knees slightly wide.',
+          steps: [
+            "Sit your hips gently back toward your heels and reach both arms far forward along the mat into Child's Pose. Rest forehead down and breathe deeply for 30–40 seconds.",
+            'Slide smoothly forward onto your stomach with hands placed flat under your shoulders.',
+            'Gently press your chest upward into a low, comfortable Cobra (keep hips and lower ribs lightly down) and hold 20–25 seconds.',
+            "Alternate back into Child's Pose once more for a complete spine reset."
+          ],
+          posture: "Relaxed long back in Child's Pose; shoulders pulled down away from ears in low Cobra.",
+          breathing: 'Expand back ribs during Child’s Pose inhales; exhale softly in Cobra.',
+          rx: '2 rounds (35s Child’s Pose + 20s Low Cobra)',
+          rest: 'Flow slowly and smoothly',
+          mistakes: ['Forcing high straight-arm Cobra that pinches the lower back.', 'Holding breath while resting forehead down.'],
+          safety: ['Keep Cobra low and gentle—stop if any sharp lower-back pinching appears.', 'Pad knees on rough ground.'],
+          mod: 'Rest arms folded under your forehead if shoulder overhead reach feels tight.'
+        }
+      };
+
+      // AUTOMATIC POST-WORKOUT RECOVERY MATCHER (BASED ON TODAY'S EXERCISE CODES)
+      function getMatchedRecoveryIds(dayPlan) {
+        if (!dayPlan || !dayPlan.exercises || dayPlan.exercises.length === 0) {
+          return ['C8', 'C7'];
+        }
+        var ids = dayPlan.exercises.map(function (it) { return it.exId; });
+        var has = function (prefixList) {
+          return ids.some(function (id) { return prefixList.indexOf(id) !== -1; });
+        };
+        var matched = [];
+        var add = function (c) { if (matched.indexOf(c) === -1) matched.push(c); };
+
+        var hasEasyOrInterval = has(['R1', 'R2', 'R3']);
+        var hasSprint = has(['R4', 'R5', 'R6', 'W7']);
+        var hasShot = has(['P1', 'P2', 'P3']);
+        var hasLegs = has(['S1', 'S2', 'S3', 'S4', 'W5']);
+        var hasCoreOrUpper = has(['S5', 'S6', 'S7', 'S8']);
+
+        if (hasEasyOrInterval || hasSprint) add('C1');
+        if (hasEasyOrInterval || hasSprint) add('C2');
+        if (hasEasyOrInterval || hasSprint) add('C3');
+        if (hasEasyOrInterval || hasLegs) add('C4');
+        if (hasShot || has(['S5'])) add('C5');
+        if (hasShot) add('C6');
+        if (hasSprint || hasLegs) add('C7');
+        if (hasCoreOrUpper || has(['W2', 'W6'])) add('C8');
+
+        if (matched.length === 0) matched = ['C1', 'C2', 'C8'];
+        return matched;
+      }
+
+      // =====================================================================
+      // 3. COMPLETE 60-DAY WEEK A / WEEK B SCHEDULE (SEQUENTIAL, NO LOCKED DATES)
+      // =====================================================================
+      var PHASES = [
+        { week: 1, name: 'Foundation A', variant: 'A', start: 1, end: 7 },
+        { week: 2, name: 'Foundation B', variant: 'B', start: 8, end: 14 },
+        { week: 3, name: 'Development A', variant: 'A', start: 15, end: 21 },
+        { week: 4, name: 'Development B', variant: 'B', start: 22, end: 28 },
+        { week: 5, name: 'Performance A', variant: 'A', start: 29, end: 35 },
+        { week: 6, name: 'Performance B', variant: 'B', start: 36, end: 42 },
+        { week: 7, name: 'Event Preparation A', variant: 'A', start: 43, end: 49 },
+        { week: 8, name: 'Sharpening B', variant: 'B', start: 50, end: 56 },
+        { week: 9, name: 'Taper & Final Assessment', variant: 'TAPER', start: 57, end: 60 }
+      ];
+
+      function buildSchedule() {
+        var list = [];
+        for (var d = 1; d <= 60; d++) {
+          var ph = PHASES.find(function (p) { return d >= p.start && d <= p.end; }) || PHASES[8];
+          var slot = ((d - 1) % 7) + 1;
+          var tier = Math.min(4, Math.ceil(ph.week / 2));
+          var isA = ph.variant === 'A';
+          var s;
+
+          if (d === 57) {
+            s = { title: 'Taper: Easy Run + 3 Relaxed Strides', cat: 'Taper', rpe: '3–4', dur: '30 min', warmup: 'W1 5m jog, W2 Leg Swings, W6 Ankle Mobility', warn: 'Keep strides easy (75%) on dry mud.', exercises: [{ exId: 'R1', rx: '15–20 min easy conversational jog', rest: 'Continuous' }, { exId: 'W7', rx: '3 relaxed strides × 60m', rest: '90s walk' }] };
+          } else if (d === 58) {
+            s = { title: 'Taper: 5–6 Controlled Shot Put Throws', cat: 'Taper', rpe: '4–5', dur: '35 min', warmup: 'W1 5m jog, shoulder mobility', warn: 'Wipe 7.50 kg shot dry; smooth 40° release.', exercises: [{ exId: 'P1', rx: '2 × 4 grip & stance checks', rest: '45s' }, { exId: 'P2', rx: '2 × 4 footwork drills', rest: '45s' }, { exId: 'P3', rx: '5–6 controlled technical throws', rest: '90s/throw' }] };
+          } else if (d === 59) {
+            s = { title: 'Taper: Recovery & Mobility', cat: 'Recovery', rpe: '1–2', dur: '20 min', warmup: '3m relaxed walking', warn: 'Zero high-impact running or throwing today.', exercises: [{ exId: 'W2', rx: '2 × 10 gentle leg swings/leg', rest: '20s' }, { exId: 'W5', rx: '1 × 8 slow shallow lunges', rest: '30s' }, { exId: 'W6', rx: '2 × 10 ankle pulses', rest: '15s' }] };
+          } else if (d === 60) {
+            s = { title: 'Day 60: Final Bharti Assessment', cat: 'Assessment', rpe: '8–9', dur: '60–90 min (Split)', warmup: 'W1 6m jog, W2–W4 drills, W7 3 strides', warn: 'RECOMMENDED: Split 100m & 7.50 kg Shot Put (morning) and 1600m (evening) for best performance.', exercises: [{ exId: 'R6', rx: '100m Sprint Time Trial (1–2 attempts)', rest: '8m full rest' }, { exId: 'P3', rx: '7.50 kg Shot Put (3 measured throws)', rest: '2m/throw' }, { exId: 'R1', rx: '1600m Time Trial (4 laps)', rest: 'Cooldown walk' }] };
+          } else if (slot === 1) {
+            s = { title: 'Strength + Easy Running (' + ph.name + ')', cat: 'Mon: Strength + Run', rpe: tier <= 2 ? '4–5' : '5–6', dur: '50–55 min', warmup: 'W1 5m jog, W2 Leg Swings, W6 Ankle Mobility', warn: 'Soft midfoot landings on mud ground.', exercises: [{ exId: 'R1', rx: (tier === 1 ? '20m' : tier === 2 ? '25m' : '28m') + ' easy conversational run', rest: '3m water break' }, { exId: 'S1', rx: (tier <= 2 ? '3×12–15' : '4×15') + ' bodyweight squats', rest: '60s' }, { exId: 'S2', rx: '3×10/leg reverse lunges', rest: '60s' }, { exId: 'S3', rx: '3×15 glute bridges (2s hold)', rest: '45s' }, { exId: 'S4', rx: '3×18 calf raises', rest: '45s' }, { exId: 'S6', rx: '3×35–45s plank', rest: '45s' }] };
+          } else if (slot === 2) {
+            if (isA) {
+              s = { title: '1600m Intervals: 400m Repeats (' + ph.name + ')', cat: 'Tue: 1600m Intervals', rpe: '7–8', dur: '50 min', warmup: 'W1 6m jog, W2–W4 drills, W7 3×60m strides', warn: 'Check mud track corners for loose dirt.', exercises: [{ exId: 'W7', rx: '3 × 60m build-up strides (80%)', rest: '60s walk' }, { exId: 'R2', rx: (tier === 1 ? '4' : tier === 2 ? '5' : tier === 3 ? '6' : '5') + ' × 400m (RPE 7–8)', rest: '90–120s walk/jog' }] };
+            } else {
+              s = { title: '1600m Stamina: 600m + 200m (' + ph.name + ')', cat: 'Tue: 1600m Endurance', rpe: '7–8', dur: '55 min', warmup: 'W1 6m jog, W2–W4 drills, W7 3×60m strides', warn: 'Pace 600m evenly; save kick for 200m.', exercises: [{ exId: 'R3', rx: (tier === 3 ? '4' : '3') + ' × 600m (RPE 7–8)', rest: '2.5m walk' }, { exId: 'R4', rx: (tier <= 2 ? '2' : '3') + ' × 200m (85%)', rest: '90s walk' }] };
+            }
+          } else if (slot === 3) {
+            s = { title: 'Active Recovery & Mobility (' + ph.name + ')', cat: 'Wed: Recovery', rpe: '2–3', dur: '35 min', warmup: '3m easy walk', warn: 'Keep effort strictly light (RPE 2–3).', exercises: [{ exId: 'W1', rx: '12–15 min very easy jog', rest: 'None' }, { exId: 'W2', rx: '2 × 12 leg swings/leg', rest: '20s' }, { exId: 'W5', rx: '2 × 10 walking lunges', rest: '30s' }, { exId: 'W6', rx: '2 × 10 ankle pulses', rest: '15s' }, { exId: 'S8', rx: '3 × 8 bird dogs/side', rest: '30s' }, { exId: 'S7', rx: '2 × 25s side plank/side', rest: '30s' }] };
+          } else if (slot === 4) {
+            s = { title: '100m Sprint + Shot Put (' + ph.name + ')', cat: 'Thu: Sprint + Shot', rpe: '7–8', dur: '60 min', warmup: 'W1 5m jog, W2–W5 drills, W7 3×50m strides', warn: 'MUD SAFETY: Replace R5/R6 sprints with W7 Strides if ground is wet/slippery.', exercises: [{ exId: 'R5', rx: (tier <= 2 ? '4×30m' : '5×40m') + ' sprint accelerations', rest: '2m walk-back' }, { exId: isA ? 'R6' : 'R4', rx: isA ? (tier <= 2 ? '3×60m' : '4×80m') + ' short sprints' : '4 × 150–200m crisp reps', rest: '2.5–3m rest' }, { exId: 'P1', rx: '2 × 5 grip & stance checks', rest: '45s' }, { exId: 'P2', rx: '2 × 5 footwork drills', rest: '45s' }, { exId: 'P3', rx: (tier === 1 ? '6' : '8') + ' controlled technical throws', rest: '90s/throw' }] };
+          } else if (slot === 5) {
+            s = { title: 'Aerobic Endurance + Core (' + ph.name + ')', cat: 'Fri: Aerobic Run', rpe: '5–6', dur: '50 min', warmup: 'W1 4m jog, W2 + W6 mobility', warn: 'Keep running conversational to stay fresh for Shot Put.', exercises: [{ exId: 'R1', rx: (tier === 1 ? '25m' : tier === 2 ? '30m' : '35m') + ' steady easy run (RPE 4)', rest: '3m break' }, { exId: 'S3', rx: '3 × 15 glute bridges', rest: '45s' }, { exId: 'S5', rx: '3 × 10–14 push-ups', rest: '60s' }, { exId: 'S6', rx: '3 × 35–45s plank', rest: '45s' }, { exId: 'S8', rx: '3 × 10 bird dogs/side', rest: '30s' }] };
+          } else if (slot === 6) {
+            s = { title: 'Shot Put + Upper-Body/Core (' + ph.name + ')', cat: 'Sat: Shot + Core', rpe: '6–7', dur: '55 min', warmup: 'W1 5m jog, arm circles, W5 2×8 lunges', warn: 'Verify sector is completely empty before throwing 7.50 kg shot.', exercises: [{ exId: 'P1', rx: '3 × 4 grip & stance checks', rest: '30s' }, { exId: 'P2', rx: '3 × 5 hip-block footwork drills', rest: '45s' }, { exId: 'P3', rx: (tier <= 2 ? '6–8' : '8–10') + ' technical throws (7.50 kg)', rest: '90s/throw' }, { exId: 'S5', rx: '3 × 12–15 push-ups', rest: '60s' }, { exId: 'S1', rx: '3 × 12 crisp squats', rest: '60s' }, { exId: 'S7', rx: '3 × 30s side plank/side', rest: '30s' }, { exId: 'S6', rx: '2 × 45s plank', rest: '45s' }] };
+          } else {
+            s = { title: 'Complete Rest (' + ph.name + ')', cat: 'Sun: Rest', rpe: '1', dur: 'Rest Day', warmup: 'No structured workout', warn: 'Rest is when muscles and tendons adapt stronger.', exercises: [] };
+          }
+
+          list.push({ day: d, week: ph.week, phase: ph.name, variant: ph.variant, title: s.title, cat: s.cat, rpe: s.rpe, dur: s.dur, warmup: s.warmup, warn: s.warn, exercises: s.exercises });
+        }
+        return list;
+      }
+
+      var SCHEDULE = buildSchedule();
+
+      // =====================================================================
+      // 4. AFFORDABLE INDIAN NUTRITION PLAN (~2600 KCAL / ~115G PROTEIN)
+      // =====================================================================
+      var MEALS = [
+        { id: 'm1', time: '5:30 AM', name: 'Pre-Ground Meal', items: '1 banana + 30g soaked kala chana + 5 peanuts + 300ml water', kcal: 240, p: 8, c: 42, f: 5 },
+        { id: 'm2', time: '8:15 AM', name: 'Breakfast', items: '3 boiled eggs (or 50g soy chunks bhurji) + poha/upma with peanuts + 250ml milk', kcal: 560, p: 29, c: 64, f: 19 },
+        { id: 'm3', time: '11:00 AM', name: 'Mid-Morning Snack', items: '200g curd (dahi) + 1 seasonal fruit + 20g roasted chana', kcal: 260, p: 12, c: 38, f: 6 },
+        { id: 'm4', time: '1:30 PM', name: 'Lunch', items: '3 chapatis + 1 cup rice + thick tur/moong dal + seasonal sabzi + salad', kcal: 680, p: 23, c: 112, f: 14 },
+        { id: 'm5', time: '5:00 PM', name: 'Evening Snack', items: '40g boiled soy chunks chaat OR 2 boiled eggs + 25g roasted peanuts', kcal: 310, p: 22, c: 22, f: 13 },
+        { id: 'm6', time: '8:15 PM', name: 'Dinner', items: '2–3 chapatis + matki/moong usal OR 75g paneer bhurji + sabzi', kcal: 440, p: 16, c: 52, f: 11 },
+        { id: 'm7', time: '10:00 PM', name: 'Optional Bedtime Milk', items: '200ml warm toned milk with turmeric (haldi)', kcal: 130, p: 7, c: 10, f: 6 }
+      ];
+
+      // =====================================================================
+      // 5. STATE, LOCALSTORAGE (pb60_v3_state) & SEQUENTIAL PROGRESSION
+      // =====================================================================
+      var STATE_KEY = 'pb60_v3_state';
+      var AI_KEY = 'pb60_ai_settings_v1';
+      var CHAT_KEY = 'pb60_ai_chat_v1';
+
+      function pad2(n) { return String(n).padStart(2, '0'); }
+      function getDeviceISO() {
+        var now = new Date();
+        return now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+      }
+      function fmtDate(iso) {
+        if (!iso) return '';
+        var p = iso.split('-').map(Number);
+        var dt = new Date(p[0], p[1] - 1, p[2], 12, 0, 0);
+        return dt.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      }
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+      }
+
+      var DEFAULT_STATE = {
+        currentDay: 1,
+        lastActiveDate: getDeviceISO(),
+        dayStatus: {},      // { 1: { status: 'completed'|'skipped', date: 'YYYY-MM-DD', logs: {}, notes: '' } }
+        workoutLogs: {},    // { 1: { ex: { 0: { status, actual, notes } }, rec: { C1: true }, restDone: false } }
+        readinessLogs: {},  // { 'YYYY-MM-DD': { sleepQ, energy, soreness, symptoms:[], waterL, sleepH, status } }
+        nutritionLogs: {}   // { 'YYYY-MM-DD': { checked: [] } }
+      };
+
+      var DEFAULT_AI = {
+        apiKey: '',
+        model: 'gemini-3.5-flash-lite',
+        enabled: true,
+        offlineOnly: false,
+        lastSuccess: null,
+        lastError: null,
+        requestCount: 0
+      };
+
+      function loadJSON(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          return Object.assign({}, fallback, JSON.parse(raw));
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      var state = loadJSON(STATE_KEY, JSON.parse(JSON.stringify(DEFAULT_STATE)));
+      if (!state.dayStatus || typeof state.dayStatus !== 'object') state.dayStatus = {};
+      if (!state.workoutLogs || typeof state.workoutLogs !== 'object') state.workoutLogs = {};
+      if (!state.readinessLogs || typeof state.readinessLogs !== 'object') state.readinessLogs = {};
+      if (!state.nutritionLogs || typeof state.nutritionLogs !== 'object') state.nutritionLogs = {};
+      if (!state.lastActiveDate) state.lastActiveDate = getDeviceISO();
+      state.currentDay = Math.max(1, Math.min(60, Number(state.currentDay) || 1));
+
+      var aiCfg = loadJSON(AI_KEY, JSON.parse(JSON.stringify(DEFAULT_AI)));
+      var chatMsgs = (function () {
+        try {
+          var r = localStorage.getItem(CHAT_KEY);
+          if (r) {
+            var arr = JSON.parse(r);
+            if (Array.isArray(arr) && arr.length) return arr;
+          }
+        } catch (e) {}
+        return [{
+          id: 'welcome',
+          role: 'assistant',
+          mode: 'offline',
+          ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          text: "# Welcome to SHADOW AI Coach\nI am grounded directly in your local **Police Bharti 60-Day Training Tracker** data.\n- Ask about **today's workout**, **recovery stretches**, **readiness**, or **Indian diet totals**.\n- Add your Gemini API key below for live online coaching anytime."
+        }];
+      })();
+
+      var ui = {
+        tab: 'dashboard',
+        viewDay: state.currentDay,
+        planPhase: 'All',
+        libCat: 'All',
+        libQuery: '',
+        showKey: false,
+        chatLoading: false,
+        aiTesting: false,
+        aiTestResult: null
+      };
+
+      function saveState() { try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {} }
+      function saveAI() { try { localStorage.setItem(AI_KEY, JSON.stringify(aiCfg)); } catch (e) {} }
+      function saveChat() { try { localStorage.setItem(CHAT_KEY, JSON.stringify(chatMsgs.slice(-40))); } catch (e) {} }
+
+      var toastTimer = null;
+      function toast(msg) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2600);
+      }
+
+      function getDayCompletion(dayNum) {
+        var plan = SCHEDULE[dayNum - 1];
+        if (!plan) return 0;
+        var log = state.workoutLogs[dayNum] || {};
+        if (plan.exercises.length === 0) return log.restDone ? 100 : 0;
+        var exMap = log.ex || {};
+        var done = 0;
+        plan.exercises.forEach(function (_, idx) {
+          var st = exMap[idx] && exMap[idx].status;
+          if (st === 'done' || st === 'modified') done += 1;
+          else if (st === 'skipped') done += 0.5;
+        });
+        return Math.round((done / plan.exercises.length) * 100);
+      }
+
+      function isDayFinished(dayNum) {
+        var entry = state.dayStatus[dayNum];
+        return !!(entry && (entry.status === 'completed' || entry.status === 'skipped'));
+      }
+
+      function completeCurrentDay(dayNum) {
+        var todayISO = getDeviceISO();
+        state.dayStatus[dayNum] = {
+          status: 'completed',
+          date: todayISO,
+          logs: (state.workoutLogs[dayNum] && state.workoutLogs[dayNum].ex) || {},
+          notes: ''
+        };
+        if (dayNum < 60) {
+          state.currentDay = dayNum + 1;
+          ui.viewDay = state.currentDay;
+        } else {
+          state.currentDay = 60;
+          ui.viewDay = 60;
+        }
+        state.lastActiveDate = todayISO;
+        saveState();
+        toast(dayNum < 60 ? ('Day ' + dayNum + ' completed! Day ' + state.currentDay + ' unlocked.') : 'Final Day 60 completed! Congratulations!');
+        render();
+        window.scrollTo(0, 0);
+      }
+
+      function skipCurrentDay(dayNum) {
+        var todayISO = getDeviceISO();
+        state.dayStatus[dayNum] = { status: 'skipped', date: todayISO, logs: {}, notes: 'Skipped via new-date prompt' };
+        if (dayNum < 60) {
+          state.currentDay = dayNum + 1;
+          ui.viewDay = state.currentDay;
+        }
+        state.lastActiveDate = todayISO;
+        saveState();
+        toast('Day ' + dayNum + ' skipped. Day ' + state.currentDay + ' is now active!');
+        render();
+        window.scrollTo(0, 0);
+      }
+
+      function getReadiness(iso) {
+        return state.readinessLogs[iso] || { sleepQ: 4, energy: 4, soreness: 2, symptoms: [], sleepH: 7.5, waterL: 1.5, status: 'green' };
+      }
+
+      function calcReadinessStatus(r) {
+        if (r.symptoms && r.symptoms.length > 0) return 'red';
+        var avg = (Number(r.sleepQ) + Number(r.energy) + (6 - Number(r.soreness))) / 3;
+        if (avg < 2.2) return 'red';
+        if (avg < 3.4) return 'yellow';
+        return 'green';
+      }
+
+      function getMacros(iso) {
+        var checked = (state.nutritionLogs[iso] && state.nutritionLogs[iso].checked) || [];
+        return MEALS.reduce(function (acc, m) {
+          if (checked.indexOf(m.id) !== -1) {
+            acc.kcal += m.kcal; acc.p += m.p; acc.c += m.c; acc.f += m.f; acc.count += 1;
+          }
+          return acc;
+        }, { kcal: 0, p: 0, c: 0, f: 0, count: 0 });
+      }
+
+      // =====================================================================
+      // 6. AI COACH (GROUNDED CONTEXT, FORMATTER, OFFLINE ENGINE, GEMINI API)
+      // =====================================================================
+      function inlineMarkdown(s) {
+        return s
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/__(.+?)__/g, '<u>$1</u>')
+          .replace(/(^|[^\*])\*([^\*\n]+?)\*([^\*]|$)/g, '$1<em>$2</em>$3');
+      }
+
+      function formatAIReply(text) {
+        if (!text) return '';
+        var safe = esc(text);
+        return safe.split('\n').map(function (raw) {
+          var line = raw.trim();
+          if (!line) return '<div style="height:4px;"></div>';
+          var h = line.match(/^#{1,3}\s+(.+)$/);
+          if (h) return '<h4>' + inlineMarkdown(h[1]) + '</h4>';
+          var b = line.match(/^[-*]\s+(.+)$/);
+          if (b) return '<div class="bullet"><span class="dot">•</span><span>' + inlineMarkdown(b[1]) + '</span></div>';
+          return '<p style="margin:2px 0;">' + inlineMarkdown(line) + '</p>';
+        }).join('');
+      }
+
+      function buildLocalContext() {
+        var iso = getDeviceISO();
+        var plan = SCHEDULE[state.currentDay - 1];
+        var r = getReadiness(iso);
+        var m = getMacros(iso);
+        var recIds = getMatchedRecoveryIds(plan);
+        var completedCount = 0;
+        var skippedCount = 0;
+        Object.keys(state.dayStatus).forEach(function (k) {
+          if (state.dayStatus[k].status === 'completed') completedCount++;
+          if (state.dayStatus[k].status === 'skipped') skippedCount++;
+        });
+        return {
+          todayDate: iso,
+          currentDay: state.currentDay,
+          currentWeek: plan.week,
+          currentPhase: plan.phase,
+          completedDays: completedCount,
+          skippedDays: skippedCount,
+          todayWorkout: {
+            title: plan.title,
+            rpe: plan.rpe,
+            duration: plan.dur,
+            completionPct: getDayCompletion(state.currentDay),
+            exercises: plan.exercises.map(function (item, idx) {
+              var st = (state.workoutLogs[state.currentDay] && state.workoutLogs[state.currentDay].ex && state.workoutLogs[state.currentDay].ex[idx] && state.workoutLogs[state.currentDay].ex[idx].status) || 'pending';
+              return { id: item.exId, name: EXERCISES[item.exId].name, rx: item.rx, status: st };
+            }),
+            matchedRecovery: recIds.map(function (cid) { return cid + ' ' + EXERCISES[cid].name; })
+          },
+          readiness: r,
+          nutrition: { mealsChecked: m.count + '/' + MEALS.length, kcal: m.kcal, protein: m.p, carbs: m.c, fat: m.f }
+        };
+      }
+
+      function buildOfflineCoachReply(question, ctx) {
+        var q = String(question || '').toLowerCase();
+        var out = [];
+        if (q.indexOf('workout') !== -1 || q.indexOf('today') !== -1 || q.indexOf('plan') !== -1) {
+          out.push('# Day ' + ctx.currentDay + ' of 60: ' + ctx.todayWorkout.title);
+          out.push('**Phase:** Week ' + ctx.currentWeek + ' (' + ctx.currentPhase + ') | **RPE:** ' + ctx.todayWorkout.rpe + ' | **Done:** ' + ctx.todayWorkout.completionPct + '%');
+          if (ctx.todayWorkout.exercises.length === 0) {
+            out.push('- Today is **Complete Rest**. Sleep 8+ hrs, hit 3.5L water, and complete your protein meals.');
+          } else {
+            ctx.todayWorkout.exercises.forEach(function (ex) {
+              out.push('- **' + ex.id + ' ' + ex.name + ':** ' + ex.rx + ' (' + ex.status + ')');
+            });
+          }
+          out.push('### Matched Recovery');
+          ctx.todayWorkout.matchedRecovery.forEach(function (rc) { out.push('- ' + rc); });
+          return out.join('\n');
+        }
+        if (q.indexOf('recover') !== -1 || q.indexOf('cooldown') !== -1 || q.indexOf('stretch') !== -1) {
+          out.push('# Matched Recovery for Day ' + ctx.currentDay);
+          ctx.todayWorkout.matchedRecovery.forEach(function (rc) { out.push('- **' + rc + '**'); });
+          out.push('- Tap any recovery card in **Today\'s Workout** to open its full 11-point guide.');
+          return out.join('\n');
+        }
+        if (q.indexOf('diet') !== -1 || q.indexOf('food') !== -1 || q.indexOf('protein') !== -1 || q.indexOf('water') !== -1) {
+          out.push("# Today's Indian Nutrition Totals");
+          out.push('- **Meals Checked:** ' + ctx.nutrition.mealsChecked);
+          out.push('- **Calories:** **' + ctx.nutrition.kcal + '** / 2600 kcal');
+          out.push('- **Protein:** **' + ctx.nutrition.protein + 'g** / 115g');
+          out.push('- **Carbs:** ' + ctx.nutrition.carbs + 'g | **Fat:** ' + ctx.nutrition.fat + 'g');
+          out.push('- **Water:** ' + ctx.readiness.waterL + 'L / 3.5L');
+          return out.join('\n');
+        }
+        if (q.indexOf('ready') !== -1 || q.indexOf('sleep') !== -1 || q.indexOf('pain') !== -1) {
+          out.push('# Recovery & Readiness Status');
+          out.push('- **Traffic Light:** **' + ctx.readiness.status.toUpperCase() + '**');
+          out.push('- **Sleep:** ' + ctx.readiness.sleepH + 'h (Quality ' + ctx.readiness.sleepQ + '/5) | **Energy:** ' + ctx.readiness.energy + '/5 | **Soreness:** ' + ctx.readiness.soreness + '/5');
+          out.push(ctx.readiness.status === 'red' ? '- __Safety:__ Rest today. Do not train through pain, limping, or fever.' : ctx.readiness.status === 'yellow' ? '- __Adjust:__ Reduce volume by 30–50% and skip max sprints/throws.' : '- Cleared for today’s planned session with a full warm-up.');
+          return out.join('\n');
+        }
+        out.push('# Progress Summary (Day ' + ctx.currentDay + '/60)');
+        out.push('- **Completed Days:** ' + ctx.completedDays + ' | **Skipped Days:** ' + ctx.skippedDays);
+        out.push('- **Active Workout:** ' + ctx.todayWorkout.title + ' (' + ctx.todayWorkout.completionPct + '% done)');
+        out.push('- **Readiness:** **' + ctx.readiness.status.toUpperCase() + '** | **Nutrition:** ' + ctx.nutrition.kcal + ' kcal, ' + ctx.nutrition.protein + 'g protein');
+        out.push('- Ask me about **today\'s workout**, **recovery stretches**, **diet**, **readiness**, or **progress**.');
+        return out.join('\n');
+      }
+
+      async function callGeminiAPI(prompt, ctx) {
+        var model = (aiCfg.model || 'gemini-3.5-flash-lite').trim();
+        var key = (aiCfg.apiKey || '').trim();
+        if (!key) throw new Error('No Gemini API key configured.');
+        var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key);
+        var res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: 'You are SHADOW AI, the grounded sports coach for the Police Bharti 60-Day Training Tracker. ONLY use verified JSON values provided. Never invent missing records or override official metrics. Give concise, practical Maharashtra Police Bharti advice (1600m, 100m, 7.50 kg shot put on mud ground, affordable Indian food).' }]
+            },
+            contents: [{
+              role: 'user',
+              parts: [{ text: 'VERIFIED_APP_DATA_JSON:\n' + JSON.stringify(ctx) + '\n\nUSER_QUESTION:\n' + prompt }]
+            }]
+          })
+        });
+        if (!res.ok) {
+          var errMsg = 'HTTP ' + res.status;
+          try {
+            var ej = await res.json();
+            if (ej && ej.error && ej.error.message) errMsg = ej.error.message;
+          } catch (e) {}
+          throw new Error(errMsg);
+        }
+        var data = await res.json();
+        var parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+        if (!Array.isArray(parts) || parts.length === 0) throw new Error('Gemini returned an empty response.');
+        var reply = parts.map(function (p) { return p.text || ''; }).join('').trim();
+        if (!reply) throw new Error('Gemini returned no text content.');
+        return reply;
+      }
+
+      // =====================================================================
+      // 7. FULL 11-POINT EXERCISE DETAIL MODAL (CORE + RECOVERY C1-C8)
+      // =====================================================================
+      function openExerciseModal(exId, customRx) {
+        var ex = EXERCISES[exId];
+        if (!ex) return;
+        var root = document.getElementById('modal-root');
+        var caution = '';
+        if (exId.charAt(0) === 'P') {
+          caution = '<div class="sec" style="border-color:rgba(245,158,11,0.5);background:rgba(245,158,11,0.08);"><strong class="text-amber">7.50 kg Shot Put Safety:</strong> Always verify the entire landing sector is empty before lifting. Qualified coach supervision is strongly recommended.</div>';
+        } else if (exId === 'R5' || exId === 'R6') {
+          caution = '<div class="sec" style="border-color:rgba(245,158,11,0.5);background:rgba(245,158,11,0.08);"><strong class="text-amber">Mud Ground Traction Warning:</strong> Inspect the lane for wet, slippery, loose sand, or uneven patches before sprinting.</div>';
+        }
+        root.innerHTML =
+          '<div class="modal-backdrop" id="ex-modal-bg">' +
+            '<div class="modal-box">' +
+              '<div class="modal-head">' +
+                '<div><span class="badge ' + (exId.charAt(0) === 'C' ? 'badge-sky' : 'badge-emerald') + '">' + esc(ex.id) + '</span> <span class="text-xs text-muted">' + esc(ex.cat) + '</span><h3 style="margin-top:3px;font-size:16px;">1. ' + esc(ex.name) + '</h3></div>' +
+                '<button class="btn btn-secondary btn-sm" id="ex-modal-close">Close</button>' +
+              '</div>' +
+              '<div class="modal-body">' + caution +
+                '<div class="sec"><h5>2. Purpose &amp; Fitness Component</h5><p>' + esc(ex.purpose) + '</p></div>' +
+                '<div class="sec"><h5>3. Starting Position</h5><p>' + esc(ex.start) + '</p></div>' +
+                '<div class="sec"><h5>4. Step-by-Step Procedure</h5><ol>' + ex.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div>' +
+                '<div class="grid-2">' +
+                  '<div class="sec"><h5>5. Body Posture &amp; Movement Cues</h5><p>' + esc(ex.posture) + '</p></div>' +
+                  '<div class="sec"><h5>6. Breathing Instructions</h5><p>' + esc(ex.breathing) + '</p></div>' +
+                '</div>' +
+                '<div class="grid-2">' +
+                  '<div class="sec"><h5>7. Target Sets / Reps / Distance / Duration</h5><p class="text-emerald font-bold">' + esc(customRx || ex.rx) + '</p></div>' +
+                  '<div class="sec"><h5>8. Rest Period</h5><p>' + esc(ex.rest) + '</p></div>' +
+                '</div>' +
+                '<div class="sec"><h5>9. Common Mistakes to Avoid</h5><ul>' + ex.mistakes.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>' +
+                '<div class="sec" style="border-color:rgba(244,63,94,0.4);"><h5>10. Safety Precautions</h5><ul>' + ex.safety.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>' +
+                '<div class="sec"><h5>11. Easier Modification</h5><p>' + esc(ex.mod) + '</p></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        document.getElementById('ex-modal-close').onclick = function () { root.innerHTML = ''; };
+        document.getElementById('ex-modal-bg').onclick = function (e) { if (e.target.id === 'ex-modal-bg') root.innerHTML = ''; };
+      }
+
+      // =====================================================================
+      // 8. RENDER FUNCTIONS (6 CLEAN TABS)
+      // =====================================================================
+      function renderNav() {
+        document.getElementById('top-nav').innerHTML = '<div class="top-nav-inner">' + TABS.map(function (t) {
+          return '<button class="' + (ui.tab === t.id ? 'active' : '') + '" data-tab="' + t.id + '">' + ICONS[t.id] + '<span>' + t.label + '</span></button>';
+        }).join('') + '</div>';
+        document.getElementById('bottom-nav').innerHTML = TABS.map(function (t) {
+          return '<button class="' + (ui.tab === t.id ? 'active' : '') + '" data-tab="' + t.id + '">' + ICONS[t.id] + '<span>' + t.short + '</span></button>';
+        }).join('');
+        document.querySelectorAll('[data-tab]').forEach(function (btn) {
+          btn.onclick = function () { ui.tab = btn.getAttribute('data-tab'); render(); window.scrollTo(0, 0); };
+        });
+      }
+
+      function renderDashboard() {
+        var todayISO = getDeviceISO();
+        var cur = state.currentDay;
+        var nextDay = Math.min(60, cur + 1);
+        var plan = SCHEDULE[cur - 1];
+        var comp = getDayCompletion(cur);
+        var r = getReadiness(todayISO);
+        var m = getMacros(todayISO);
+        var rBadge = r.status === 'green' ? 'badge-emerald' : r.status === 'yellow' ? 'badge-amber' : 'badge-rose';
+        var showNewDateBanner = state.lastActiveDate !== todayISO && !isDayFinished(cur);
+
+        var bannerHtml = showNewDateBanner ? (
+          '<div class="card card-amber">' +
+            '<div class="font-bold text-amber mb-1">New Date Detected — Today is ' + esc(fmtDate(todayISO)) + '</div>' +
+            '<p class="text-xs" style="color:#fef3c7;">Your active <strong>Day ' + cur + '</strong> is not yet finished (last active: ' + esc(state.lastActiveDate) + ').</p>' +
+            '<div class="row mt-2">' +
+              '<button class="btn btn-amber btn-sm" id="btn-banner-continue">Continue Day ' + cur + ' Today</button>' +
+              '<button class="btn btn-secondary btn-sm" id="btn-banner-skip">Skip Day ' + cur + ' -&gt; Go to Day ' + nextDay + '</button>' +
+            '</div>' +
+          '</div>'
+        ) : '';
+
+        var preview = plan.exercises.length === 0
+          ? '<p class="text-xs text-muted">Complete rest day. Prioritize sleep, hydration, and protein meals.</p>'
+          : plan.exercises.map(function (it) {
+              return '<div class="between" style="padding:7px 0;border-bottom:1px solid #1e293b;cursor:pointer;" data-open-ex="' + it.exId + '" data-open-rx="' + esc(it.rx) + '">' +
+                '<div><span class="badge badge-emerald">' + it.exId + '</span> <strong style="font-size:12.5px;">' + esc(EXERCISES[it.exId].name) + '</strong>' +
+                '<div class="text-xs text-muted">' + esc(it.rx) + '</div></div>' +
+                '<span class="text-xs text-emerald">11-Pt Guide →</span></div>';
+            }).join('');
+
+        var syms = ['Sharp pain', 'Limping', 'Fever', 'Dizziness', 'Wet mud'].map(function (s) {
+          var on = (r.symptoms || []).indexOf(s) !== -1;
+          return '<button class="pill-btn ' + (on ? 'active' : '') + '" style="' + (on ? 'background:#f43f5e;color:#fff;border-color:#f43f5e;' : '') + '" data-sym="' + esc(s) + '">' + esc(s) + '</button>';
+        }).join('');
+
+        return bannerHtml +
+          '<div class="card card-emerald">' +
+            '<div class="between">' +
+              '<div>' +
+                '<span class="badge badge-emerald">Day ' + cur + ' / 60 • Week ' + plan.week + '</span> ' +
+                '<span class="badge ' + rBadge + '">Readiness: ' + r.status.toUpperCase() + '</span>' +
+                '<div class="text-xs text-muted mt-1">Today: <strong style="color:#f8fafc;">' + esc(fmtDate(todayISO)) + '</strong></div>' +
+                '<h2 style="font-size:18px;margin-top:4px;">' + esc(plan.title) + '</h2>' +
+                '<p class="text-xs text-muted mt-1">Phase: <strong>' + esc(plan.phase) + '</strong> • RPE ' + plan.rpe + ' • ' + esc(plan.dur) + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="row mt-3">' +
+              '<button class="btn btn-primary" id="btn-go-workout">Start Day ' + cur + ' Workout →</button>' +
+              (!isDayFinished(cur)
+                ? '<button class="btn btn-secondary" id="btn-complete-day" data-day="' + cur + '">' + (cur < 60 ? 'Complete Day ' + cur + ' &amp; Unlock Day ' + nextDay : 'Complete Final Day 60 ✓') + '</button>'
+                : '<span class="badge badge-emerald">All 60 Days Complete!</span>') +
+            '</div>' +
+            '<div class="mt-3"><div class="between text-xs mb-1"><span>Day ' + cur + ' Completion</span><strong>' + comp + '%</strong></div>' +
+            '<div class="prog-track"><div class="prog-fill" style="width:' + comp + '%;"></div></div></div>' +
+          '</div>' +
+
+          '<div class="grid-4" style="margin-bottom:12px;">' +
+            '<div class="stat-tile"><div class="stat-label">Calories</div><div class="stat-val">' + m.kcal + '</div><div class="stat-sub">/ 2,600 kcal</div></div>' +
+            '<div class="stat-tile"><div class="stat-label">Protein</div><div class="stat-val">' + m.p + 'g</div><div class="stat-sub">/ 115g target</div></div>' +
+            '<div class="stat-tile"><div class="stat-label">Water</div><div class="stat-val">' + r.waterL + 'L</div><div class="stat-sub">/ 3.5L target</div></div>' +
+            '<div class="stat-tile"><div class="stat-label">Sleep</div><div class="stat-val">' + r.sleepH + 'h</div><div class="stat-sub">/ 7–9 hrs</div></div>' +
+          '</div>' +
+
+          '<div class="grid-2">' +
+            '<div class="card"><div class="font-bold mb-2">Today\'s Exercises (Tap for Full 11-Pt Guide)</div>' + preview + '</div>' +
+            '<div class="card">' +
+              '<div class="font-bold mb-2">Pre-Workout Readiness Check (1–5)</div>' +
+              '<div class="grid-2">' +
+                '<div><label class="field-label">Sleep Quality: ' + r.sleepQ + '/5</label><input type="range" min="1" max="5" value="' + r.sleepQ + '" data-r="sleepQ"/></div>' +
+                '<div><label class="field-label">Energy: ' + r.energy + '/5</label><input type="range" min="1" max="5" value="' + r.energy + '" data-r="energy"/></div>' +
+                '<div><label class="field-label">Soreness: ' + r.soreness + '/5</label><input type="range" min="1" max="5" value="' + r.soreness + '" data-r="soreness"/></div>' +
+                '<div><label class="field-label">Water (L)</label><input type="number" step="0.25" value="' + r.waterL + '" data-rn="waterL"/></div>' +
+              '</div>' +
+              '<div class="mt-2"><label class="field-label">Warnings (Forces RED Rest)</label><div class="row">' + syms + '</div></div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderPlan() {
+        var phases = ['All', 'Foundation A', 'Foundation B', 'Development A', 'Development B', 'Performance A', 'Performance B', 'Event Preparation A', 'Sharpening B', 'Taper & Final Assessment'];
+        var pills = phases.map(function (p) {
+          return '<button class="pill-btn ' + (ui.planPhase === p ? 'active' : '') + '" data-phase="' + esc(p) + '">' + esc(p) + '</button>';
+        }).join('');
+        var cells = SCHEDULE.filter(function (d) { return ui.planPhase === 'All' || d.phase === ui.planPhase; }).map(function (d) {
+          var st = state.dayStatus[d.day];
+          var cls = 'plan-cell' + (d.exercises.length === 0 ? ' rest-day' : '') + (d.day === state.currentDay && !st ? ' active-day' : '') + (st && st.status === 'completed' ? ' done-day' : '');
+          var badge = st && st.status === 'completed'
+            ? '<span class="badge badge-emerald">Done</span>'
+            : st && st.status === 'skipped'
+            ? '<span class="badge badge-amber">Skipped</span>'
+            : d.day === state.currentDay
+            ? '<span class="badge badge-sky">Active</span>'
+            : '<span class="badge badge-slate">Locked</span>';
+          var sub = st ? esc(st.date) : (d.day === state.currentDay ? 'In progress' : 'Unlocks next');
+          return '<button class="' + cls + '" data-pick-day="' + d.day + '">' +
+            '<div class="between"><strong style="font-size:12px;">Day ' + d.day + '</strong>' + badge + '</div>' +
+            '<div class="text-xs text-muted mt-1">' + sub + '</div>' +
+            '<div style="font-size:11px;font-weight:600;margin-top:3px;">' + esc(d.cat) + '</div>' +
+            '<div class="text-xs text-emerald">RPE ' + d.rpe + '</div></button>';
+        }).join('');
+        return '<div class="card"><h2 style="font-size:16px;margin-bottom:8px;">60-Day Sequential Plan</h2><div class="row mb-2">' + pills + '</div><div class="plan-grid">' + cells + '</div></div>';
+      }
+
+      function renderWorkout() {
+        var dayNum = ui.viewDay || state.currentDay;
+        var plan = SCHEDULE[dayNum - 1];
+        var log = state.workoutLogs[dayNum] || { ex: {}, rec: {} };
+        var comp = getDayCompletion(dayNum);
+        var st = state.dayStatus[dayNum];
+        var nextDay = Math.min(60, dayNum + 1);
+        var statusBadge = st && st.status === 'completed'
+          ? '<span class="badge badge-emerald">Completed ' + esc(st.date) + '</span>'
+          : st && st.status === 'skipped'
+          ? '<span class="badge badge-amber">Skipped ' + esc(st.date) + '</span>'
+          : dayNum === state.currentDay
+          ? '<span class="badge badge-sky">Active Day</span>'
+          : '<span class="badge badge-slate">Locked Preview</span>';
+
+        var rows = plan.exercises.length === 0
+          ? '<div class="card" style="text-align:center;padding:24px;"><p class="font-bold mb-2">Complete Rest Day</p><p class="text-xs text-muted mb-2">' + esc(plan.warn) + '</p>' +
+            '<button class="btn ' + (log.restDone ? 'btn-primary' : 'btn-secondary') + '" id="btn-rest-done">' + (log.restDone ? 'Rest Day Logged ✓' : 'Mark Rest Day Done') + '</button></div>'
+          : plan.exercises.map(function (it, idx) {
+              var e = (log.ex && log.ex[idx]) || { status: 'pending', actual: '', notes: '' };
+              var cls = 'ex-row' + (e.status === 'done' ? ' done' : e.status === 'modified' ? ' modified' : e.status === 'skipped' ? ' skipped' : '');
+              return '<div class="' + cls + '">' +
+                '<div class="between mb-2">' +
+                  '<div style="cursor:pointer;" data-open-ex="' + it.exId + '" data-open-rx="' + esc(it.rx) + '">' +
+                    '<span class="badge badge-emerald">' + it.exId + '</span> <strong style="font-size:13.5px;">' + esc(EXERCISES[it.exId].name) + '</strong>' +
+                    '<div class="text-xs text-muted mt-1">' + esc(it.rx) + ' • Rest: ' + esc(it.rest) + '</div>' +
+                  '</div>' +
+                  '<button class="btn btn-secondary btn-sm" data-open-ex="' + it.exId + '" data-open-rx="' + esc(it.rx) + '">11-Pt Guide</button>' +
+                '</div>' +
+                '<div class="row mb-2">' +
+                  '<button class="btn btn-sm ' + (e.status === 'done' ? 'btn-primary' : 'btn-secondary') + '" data-ex-st="done" data-idx="' + idx + '" data-day="' + dayNum + '">Done ✓</button>' +
+                  '<button class="btn btn-sm ' + (e.status === 'modified' ? 'btn-amber' : 'btn-secondary') + '" data-ex-st="modified" data-idx="' + idx + '" data-day="' + dayNum + '">Modified</button>' +
+                  '<button class="btn btn-sm ' + (e.status === 'skipped' ? 'btn-danger' : 'btn-secondary') + '" data-ex-st="skipped" data-idx="' + idx + '" data-day="' + dayNum + '">Skipped</button>' +
+                '</div>' +
+                '<div class="grid-2">' +
+                  '<input type="text" placeholder="Actual sets / reps / time / distance" value="' + esc(e.actual || '') + '" data-ex-inp="actual" data-idx="' + idx + '" data-day="' + dayNum + '"/>' +
+                  '<input type="text" placeholder="Notes (e.g. felt strong, mud damp)" value="' + esc(e.notes || '') + '" data-ex-inp="notes" data-idx="' + idx + '" data-day="' + dayNum + '"/>' +
+                '</div>' +
+              '</div>';
+            }).join('');
+
+        // Automatic Matched Post-Workout Recovery & Cooldown (C1-C8)
+        var recIds = getMatchedRecoveryIds(plan);
+        var recMap = log.rec || {};
+        var recDoneCount = recIds.filter(function (cid) { return !!recMap[cid]; }).length;
+        var recHtml =
+          '<div class="card card-sky">' +
+            '<div class="between mb-2">' +
+              '<div><h3 style="font-size:15px;" class="text-sky">Matched Recovery &amp; Cooldown (Post-Session)</h3>' +
+              '<p class="text-xs text-muted">Automatically matched to today\'s exact exercises. Tap any card for its full 11-point guide.</p></div>' +
+              '<span class="badge badge-sky">' + recDoneCount + '/' + recIds.length + ' Done</span>' +
+            '</div>' +
+            recIds.map(function (cid) {
+              var rx = EXERCISES[cid];
+              var checked = !!recMap[cid];
+              return '<div class="rec-row ' + (checked ? 'checked' : '') + '">' +
+                '<div class="check-box" data-rec-toggle="' + cid + '" data-day="' + dayNum + '">' + (checked ? '✓' : '') + '</div>' +
+                '<div style="flex:1;cursor:pointer;" data-open-ex="' + cid + '">' +
+                  '<div class="between"><div><span class="badge badge-sky">' + cid + '</span> <strong style="font-size:12.5px;">' + esc(rx.name) + '</strong></div><span class="text-xs text-sky">Guide →</span></div>' +
+                  '<div class="text-xs text-muted mt-1">' + esc(rx.rx) + '</div>' +
+                '</div>' +
+              '</div>';
+            }).join('') +
+          '</div>';
+
+        var completeBtn = (!isDayFinished(dayNum) && dayNum === state.currentDay)
+          ? '<div class="card card-emerald"><button class="btn btn-primary btn-block" id="btn-complete-day" data-day="' + dayNum + '">' +
+            (dayNum < 60 ? 'Complete Day ' + dayNum + ' &amp; Unlock Day ' + nextDay + ' →' : 'Complete Final Day 60 ✓') +
+            '</button></div>'
+          : '';
+
+        return '<div class="card card-emerald">' +
+          '<div class="between">' +
+            '<div>' + statusBadge + ' <span class="badge badge-emerald">Wk ' + plan.week + ' • ' + esc(plan.phase) + '</span>' +
+            '<h2 style="font-size:17px;margin-top:5px;">Day ' + dayNum + ': ' + esc(plan.title) + '</h2>' +
+            '<p class="text-xs text-muted">Warm-up: ' + esc(plan.warmup) + '</p>' +
+            '<p class="text-xs text-amber mt-1">' + esc(plan.warn) + '</p></div>' +
+            '<div class="row"><button class="btn btn-secondary btn-sm" id="btn-prev-day">← Prev</button><button class="btn btn-secondary btn-sm" id="btn-next-day">Next →</button></div>' +
+          '</div>' +
+          '<div class="mt-3"><div class="between text-xs mb-1"><span>Completion</span><strong>' + comp + '%</strong></div>' +
+          '<div class="prog-track"><div class="prog-fill" style="width:' + comp + '%;"></div></div></div>' +
+        '</div>' + rows + recHtml + completeBtn;
+      }
+
+      function renderExercises() {
+        var cats = ['All', 'Warm-up & Mobility', 'Strength & Core', 'Running', 'Shot Put (7.50 kg)', 'Recovery & Cooldown'];
+        var pills = cats.map(function (c) {
+          return '<button class="pill-btn ' + (ui.libCat === c ? 'active' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
+        }).join('');
+        var q = (ui.libQuery || '').toLowerCase();
+        var cards = Object.keys(EXERCISES).map(function (k) { return EXERCISES[k]; }).filter(function (ex) {
+          return (ui.libCat === 'All' || ex.cat === ui.libCat) && (!q || ex.name.toLowerCase().indexOf(q) !== -1 || ex.id.toLowerCase().indexOf(q) !== -1);
+        }).map(function (ex) {
+          var isRec = ex.id.charAt(0) === 'C';
+          return '<div class="ex-row" style="cursor:pointer;" data-open-ex="' + ex.id + '">' +
+            '<div class="between"><div><span class="badge ' + (isRec ? 'badge-sky' : 'badge-emerald') + '">' + ex.id + '</span> <strong style="margin-left:4px;">' + esc(ex.name) + '</strong></div><span class="text-xs text-muted">' + esc(ex.cat) + '</span></div>' +
+            '<p class="text-xs text-muted mt-1">' + esc(ex.purpose) + '</p>' +
+            '<div class="text-xs ' + (isRec ? 'text-sky' : 'text-emerald') + ' mt-1">Tap for full 11-point guide →</div></div>';
+        }).join('');
+        return '<div class="card"><h2 style="font-size:16px;margin-bottom:8px;">Exercise Library (24 Core + 8 Recovery)</h2>' +
+          '<input type="text" id="lib-search" placeholder="Search W1, squats, sprint, shot put, C1 calf stretch..." value="' + esc(ui.libQuery) + '" style="margin-bottom:10px;"/>' +
+          '<div class="row mb-2">' + pills + '</div>' + cards + '</div>';
+      }
+
+      function renderNutrition() {
+        var iso = getDeviceISO();
+        var m = getMacros(iso);
+        var checked = (state.nutritionLogs[iso] && state.nutritionLogs[iso].checked) || [];
+        var list = MEALS.map(function (meal) {
+          var on = checked.indexOf(meal.id) !== -1;
+          return '<div class="meal-row ' + (on ? 'checked' : '') + '" data-meal="' + meal.id + '">' +
+            '<div class="check-box">' + (on ? '✓' : '') + '</div>' +
+            '<div style="flex:1;"><div class="between"><strong>' + esc(meal.name) + '</strong><span class="text-xs text-muted">' + meal.time + '</span></div>' +
+            '<p class="text-xs text-muted mt-1">' + esc(meal.items) + '</p>' +
+            '<div class="text-xs text-emerald mt-1">' + meal.kcal + ' kcal • P: ' + meal.p + 'g • C: ' + meal.c + 'g • F: ' + meal.f + 'g</div></div></div>';
+        }).join('');
+        return '<div class="grid-4" style="margin-bottom:12px;">' +
+          '<div class="stat-tile"><div class="stat-label">Calories</div><div class="stat-val">' + m.kcal + '</div><div class="stat-sub">/ 2,600 kcal</div></div>' +
+          '<div class="stat-tile"><div class="stat-label">Protein</div><div class="stat-val">' + m.p + 'g</div><div class="stat-sub">/ 115g target</div></div>' +
+          '<div class="stat-tile"><div class="stat-label">Carbs</div><div class="stat-val">' + m.c + 'g</div><div class="stat-sub">/ 335g target</div></div>' +
+          '<div class="stat-tile"><div class="stat-label">Fat</div><div class="stat-val">' + m.f + 'g</div><div class="stat-sub">/ 70g target</div></div>' +
+        '</div>' +
+        '<div class="card"><h2 style="font-size:16px;margin-bottom:6px;">Affordable Indian 7-Meal Checklist</h2><p class="text-xs text-muted mb-2">Tap any meal to tick off and auto-save today\'s totals.</p>' + list + '</div>';
+      }
+
+      function renderCoachAndSettings() {
+        var onlineReady = aiCfg.enabled && !aiCfg.offlineOnly && aiCfg.apiKey.trim();
+        var msgsHtml = chatMsgs.map(function (m) {
+          if (m.role === 'user') {
+            return '<div class="bubble user"><div>' + esc(m.text) + '</div><div style="font-size:9px;opacity:0.75;text-align:right;margin-top:3px;">' + esc(m.ts) + '</div></div>';
+          }
+          var badge = m.mode === 'online'
+            ? '<span class="badge badge-emerald">SHADOW AI</span>'
+            : m.mode === 'error'
+            ? '<span class="badge badge-rose">API Error • Local Fallback</span>'
+            : '<span class="badge badge-amber">Offline Deterministic Engine</span>';
+          var errBox = m.mode === 'error' && m.errMsg
+            ? '<div style="margin-bottom:6px;padding:6px 8px;border-radius:8px;background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.4);color:#fb7185;font-size:11px;">API Error: ' + esc(m.errMsg) + '</div>'
+            : '';
+          return '<div class="bubble ai"><div class="bubble-meta">' + badge + '<span>' + esc(m.ts) + '</span></div>' + errBox + '<div>' + formatAIReply(m.text) + '</div></div>';
+        }).join('');
+
+        return '<div class="chat-shell">' +
+          '<div class="chat-head">' +
+            '<div><strong>SHADOW AI Coach</strong><div class="text-xs text-muted">' + (onlineReady ? esc(aiCfg.model) + ' ready' : 'Offline Deterministic Mode') + '</div></div>' +
+            '<button class="btn btn-danger btn-sm" id="btn-chat-clear">Clear Chat</button>' +
+          '</div>' +
+          '<div class="chat-chips">' +
+            ["Today's workout?", 'Recovery stretches', 'Diet check', 'Readiness status', 'Progress summary'].map(function (c) {
+              return '<button class="chip" data-chip="' + esc(c) + '">' + esc(c) + '</button>';
+            }).join('') +
+          '</div>' +
+          '<div class="chat-messages" id="chat-scroll">' + msgsHtml + (ui.chatLoading ? '<div class="bubble ai">Thinking...</div>' : '') + '</div>' +
+          '<form class="chat-compose" id="chat-form">' +
+            '<input type="text" id="chat-input" placeholder="Ask SHADOW AI about workout, recovery, or diet..."/>' +
+            '<button class="btn btn-primary btn-sm" type="submit"' + (ui.chatLoading ? ' disabled' : '') + '>Send</button>' +
+          '</form>' +
+        '</div>' +
+
+        '<div class="card card-emerald">' +
+          '<div class="between mb-2"><h3 style="font-size:15px;">AI Configuration</h3><span class="badge badge-slate">Requests: ' + (aiCfg.requestCount || 0) + '</span></div>' +
+          '<p class="text-xs text-muted mb-2">Stored locally in <code>pb60_ai_settings_v1</code> and strictly excluded from JSON backups.</p>' +
+          '<div class="grid-2">' +
+            '<div><label class="field-label">Gemini API Key</label>' +
+              '<div class="row" style="flex-wrap:nowrap;"><input id="ai-key" type="' + (ui.showKey ? 'text' : 'password') + '" placeholder="AIzaSy..." value="' + esc(aiCfg.apiKey) + '"/>' +
+              '<button class="btn btn-secondary btn-sm" id="btn-toggle-key" style="flex-shrink:0;">' + (ui.showKey ? 'Hide' : 'Show') + '</button></div></div>' +
+            '<div><label class="field-label">Model</label>' +
+              '<select id="ai-model">' +
+                '<option value="gemini-3.5-flash-lite"' + (aiCfg.model === 'gemini-3.5-flash-lite' ? ' selected' : '') + '>gemini-3.5-flash-lite (Default)</option>' +
+                '<option value="gemini-3.5-flash"' + (aiCfg.model === 'gemini-3.5-flash' ? ' selected' : '') + '>gemini-3.5-flash</option>' +
+              '</select></div>' +
+          '</div>' +
+          '<div class="grid-2 mt-2">' +
+            '<button class="btn ' + (aiCfg.enabled ? 'btn-primary' : 'btn-secondary') + ' btn-sm" id="btn-ai-enable">AI Coach: ' + (aiCfg.enabled ? 'ENABLED' : 'DISABLED') + '</button>' +
+            '<button class="btn ' + (aiCfg.offlineOnly ? 'btn-amber' : 'btn-secondary') + ' btn-sm" id="btn-ai-offline">Offline-Only Mode: ' + (aiCfg.offlineOnly ? 'ON' : 'OFF') + '</button>' +
+          '</div>' +
+          '<div class="row mt-3">' +
+            '<button class="btn btn-primary btn-sm" id="btn-ai-save">Save AI Settings</button>' +
+            '<button class="btn btn-secondary btn-sm" id="btn-ai-test"' + (ui.aiTesting ? ' disabled' : '') + '>' + (ui.aiTesting ? 'Testing...' : 'Test Connection') + '</button>' +
+            '<button class="btn btn-danger btn-sm" id="btn-ai-remove">Remove Key</button>' +
+          '</div>' +
+          '<div class="text-xs text-muted mt-2">Last Success: <strong class="text-emerald">' + esc(aiCfg.lastSuccess || 'None') + '</strong> • Last Error: <strong class="text-rose">' + esc(aiCfg.lastError || 'None') + '</strong></div>' +
+          (ui.aiTestResult ? '<div class="card ' + (ui.aiTestResult.ok ? 'card-emerald' : 'card-rose') + ' mt-2" style="margin-bottom:0;font-size:12px;">' + esc(ui.aiTestResult.text) + '</div>' : '') +
+        '</div>' +
+
+        '<div class="card"><h3 style="font-size:14px;margin-bottom:8px;">Backup, Restore &amp; Reset</h3>' +
+          '<div class="row">' +
+            '<button class="btn btn-primary btn-sm" id="btn-export">Export Backup (JSON)</button>' +
+            '<label class="btn btn-secondary btn-sm" style="cursor:pointer;">Import Backup (JSON)<input type="file" accept=".json" id="inp-import" class="hidden"/></label>' +
+            '<button class="btn btn-danger btn-sm" id="btn-reset-all">Reset All Data</button>' +
+          '</div>' +
+        '</div>';
+      }
+
+      // =====================================================================
+      // 9. EVENT BINDING & CHAT SEND
+      // =====================================================================
+      function scrollChat() {
+        var el = document.getElementById('chat-scroll');
+        if (el) el.scrollTop = el.scrollHeight;
+      }
+
+      async function sendChat(text) {
+        var q = String(text || '').trim();
+        if (!q || ui.chatLoading) return;
+        chatMsgs.push({ id: 'u_' + Date.now(), role: 'user', text: q, ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+        ui.chatLoading = true;
+        saveChat();
+        render();
+        scrollChat();
+
+        var ctx = buildLocalContext();
+        var useOffline = !aiCfg.enabled || aiCfg.offlineOnly || !aiCfg.apiKey.trim() || (typeof navigator !== 'undefined' && navigator.onLine === false);
+        if (useOffline) {
+          chatMsgs.push({ id: 'a_' + Date.now(), role: 'assistant', mode: 'offline', text: buildOfflineCoachReply(q, ctx), ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+        } else {
+          try {
+            var ans = await callGeminiAPI(q, ctx);
+            aiCfg.lastSuccess = new Date().toLocaleString();
+            aiCfg.lastError = null;
+            aiCfg.requestCount = (aiCfg.requestCount || 0) + 1;
+            saveAI();
+            chatMsgs.push({ id: 'a_' + Date.now(), role: 'assistant', mode: 'online', text: ans, ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+          } catch (err) {
+            var em = (err && err.message) ? err.message : 'Network or API error';
+            aiCfg.lastError = em;
+            aiCfg.requestCount = (aiCfg.requestCount || 0) + 1;
+            saveAI();
+            chatMsgs.push({ id: 'a_' + Date.now(), role: 'assistant', mode: 'error', errMsg: em, text: buildOfflineCoachReply(q, ctx), ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+          }
+        }
+        ui.chatLoading = false;
+        saveChat();
+        render();
+        scrollChat();
+      }
+
+      function bindEvents() {
+        var iso = getDeviceISO();
+
+        document.querySelectorAll('[data-open-ex]').forEach(function (el) {
+          el.onclick = function () { openExerciseModal(el.getAttribute('data-open-ex'), el.getAttribute('data-open-rx')); };
+        });
+
+        var goW = document.getElementById('btn-go-workout');
+        if (goW) goW.onclick = function () { ui.viewDay = state.currentDay; ui.tab = 'workout'; render(); window.scrollTo(0, 0); };
+
+        var bCont = document.getElementById('btn-banner-continue');
+        if (bCont) bCont.onclick = function () {
+          state.lastActiveDate = iso;
+          saveState();
+          ui.viewDay = state.currentDay;
+          ui.tab = 'workout';
+          render();
+          window.scrollTo(0, 0);
+        };
+
+        var bSkip = document.getElementById('btn-banner-skip');
+        if (bSkip) bSkip.onclick = function () { skipCurrentDay(state.currentDay); };
+
+        var cDay = document.getElementById('btn-complete-day');
+        if (cDay) cDay.onclick = function () { completeCurrentDay(Number(cDay.getAttribute('data-day'))); };
+
+        // Quick readiness
+        document.querySelectorAll('[data-r]').forEach(function (inp) {
+          inp.onchange = function () {
+            var r = Object.assign({}, getReadiness(iso));
+            r[inp.getAttribute('data-r')] = Number(inp.value);
+            r.status = calcReadinessStatus(r);
+            state.readinessLogs[iso] = r;
+            saveState();
+            render();
+          };
+        });
+        document.querySelectorAll('[data-rn]').forEach(function (inp) {
+          inp.onchange = function () {
+            var r = Object.assign({}, getReadiness(iso));
+            r[inp.getAttribute('data-rn')] = Number(inp.value) || 0;
+            state.readinessLogs[iso] = r;
+            saveState();
+            render();
+          };
+        });
+        document.querySelectorAll('[data-sym]').forEach(function (b) {
+          b.onclick = function () {
+            var s = b.getAttribute('data-sym');
+            var r = Object.assign({}, getReadiness(iso));
+            r.symptoms = Array.isArray(r.symptoms) ? r.symptoms.slice() : [];
+            var idx = r.symptoms.indexOf(s);
+            if (idx === -1) r.symptoms.push(s); else r.symptoms.splice(idx, 1);
+            r.status = calcReadinessStatus(r);
+            state.readinessLogs[iso] = r;
+            saveState();
+            render();
+          };
+        });
+
+        // 60-day plan
+        document.querySelectorAll('[data-phase]').forEach(function (b) {
+          b.onclick = function () { ui.planPhase = b.getAttribute('data-phase'); render(); };
+        });
+        document.querySelectorAll('[data-pick-day]').forEach(function (b) {
+          b.onclick = function () { ui.viewDay = Number(b.getAttribute('data-pick-day')); ui.tab = 'workout'; render(); window.scrollTo(0, 0); };
+        });
+
+        // Workout view
+        var pDay = document.getElementById('btn-prev-day');
+        if (pDay) pDay.onclick = function () { ui.viewDay = Math.max(1, (ui.viewDay || state.currentDay) - 1); render(); };
+        var nDay = document.getElementById('btn-next-day');
+        if (nDay) nDay.onclick = function () { ui.viewDay = Math.min(60, (ui.viewDay || state.currentDay) + 1); render(); };
+
+        var rDone = document.getElementById('btn-rest-done');
+        if (rDone) rDone.onclick = function () {
+          var dn = ui.viewDay || state.currentDay;
+          if (!state.workoutLogs[dn]) state.workoutLogs[dn] = { ex: {}, rec: {} };
+          state.workoutLogs[dn].restDone = !state.workoutLogs[dn].restDone;
+          saveState();
+          render();
+        };
+
+        document.querySelectorAll('[data-rec-toggle]').forEach(function (el) {
+          el.onclick = function (e) {
+            e.stopPropagation();
+            var dn = Number(el.getAttribute('data-day')), cid = el.getAttribute('data-rec-toggle');
+            if (!state.workoutLogs[dn]) state.workoutLogs[dn] = { ex: {}, rec: {} };
+            if (!state.workoutLogs[dn].rec) state.workoutLogs[dn].rec = {};
+            state.workoutLogs[dn].rec[cid] = !state.workoutLogs[dn].rec[cid];
+            saveState();
+            render();
+          };
+        });
+
+        document.querySelectorAll('[data-ex-st]').forEach(function (b) {
+          b.onclick = function () {
+            var dn = Number(b.getAttribute('data-day')), idx = Number(b.getAttribute('data-idx')), st = b.getAttribute('data-ex-st');
+            if (!state.workoutLogs[dn]) state.workoutLogs[dn] = { ex: {}, rec: {} };
+            if (!state.workoutLogs[dn].ex) state.workoutLogs[dn].ex = {};
+            if (!state.workoutLogs[dn].ex[idx]) state.workoutLogs[dn].ex[idx] = {};
+            state.workoutLogs[dn].ex[idx].status = st;
+            saveState();
+            render();
+          };
+        });
+        document.querySelectorAll('[data-ex-inp]').forEach(function (inp) {
+          inp.onchange = function () {
+            var dn = Number(inp.getAttribute('data-day')), idx = Number(inp.getAttribute('data-idx')), f = inp.getAttribute('data-ex-inp');
+            if (!state.workoutLogs[dn]) state.workoutLogs[dn] = { ex: {}, rec: {} };
+            if (!state.workoutLogs[dn].ex) state.workoutLogs[dn].ex = {};
+            if (!state.workoutLogs[dn].ex[idx]) state.workoutLogs[dn].ex[idx] = {};
+            state.workoutLogs[dn].ex[idx][f] = inp.value;
+            saveState();
+            toast('Auto-saved');
+          };
+        });
+
+        // Exercise Library
+        var ls = document.getElementById('lib-search');
+        if (ls) ls.oninput = function () {
+          ui.libQuery = ls.value;
+          render();
+          var ns = document.getElementById('lib-search');
+          if (ns) { ns.focus(); ns.setSelectionRange(ns.value.length, ns.value.length); }
+        };
+        document.querySelectorAll('[data-cat]').forEach(function (b) {
+          b.onclick = function () { ui.libCat = b.getAttribute('data-cat'); render(); };
+        });
+
+        // Nutrition
+        document.querySelectorAll('[data-meal]').forEach(function (el) {
+          el.onclick = function () {
+            var id = el.getAttribute('data-meal');
+            if (!state.nutritionLogs[iso]) state.nutritionLogs[iso] = { checked: [] };
+            var arr = state.nutritionLogs[iso].checked;
+            var pos = arr.indexOf(id);
+            if (pos === -1) arr.push(id); else arr.splice(pos, 1);
+            saveState();
+            render();
+          };
+        });
+
+        // AI Coach & Settings
+        var cf = document.getElementById('chat-form');
+        if (cf) cf.onsubmit = function (e) { e.preventDefault(); var ci = document.getElementById('chat-input'); if (ci) sendChat(ci.value); };
+        document.querySelectorAll('[data-chip]').forEach(function (c) { c.onclick = function () { sendChat(c.getAttribute('data-chip')); }; });
+        var cc = document.getElementById('btn-chat-clear');
+        if (cc) cc.onclick = function () {
+          chatMsgs = [{ id: 'clr_' + Date.now(), role: 'assistant', mode: 'offline', text: '# Chat Cleared\nReady whenever you are!', ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }];
+          saveChat();
+          render();
+        };
+        scrollChat();
+
+        var kInp = document.getElementById('ai-key');
+        if (kInp) kInp.oninput = function () { aiCfg.apiKey = kInp.value; };
+        var mSel = document.getElementById('ai-model');
+        if (mSel) mSel.onchange = function () { aiCfg.model = mSel.value; saveAI(); };
+        var tk = document.getElementById('btn-toggle-key');
+        if (tk) tk.onclick = function () { ui.showKey = !ui.showKey; render(); };
+        var en = document.getElementById('btn-ai-enable');
+        if (en) en.onclick = function () { aiCfg.enabled = !aiCfg.enabled; saveAI(); render(); };
+        var off = document.getElementById('btn-ai-offline');
+        if (off) off.onclick = function () { aiCfg.offlineOnly = !aiCfg.offlineOnly; saveAI(); render(); };
+        var sv = document.getElementById('btn-ai-save');
+        if (sv) sv.onclick = function () { saveAI(); toast('AI Settings saved locally.'); };
+        var rm = document.getElementById('btn-ai-remove');
+        if (rm) rm.onclick = function () { aiCfg.apiKey = ''; ui.aiTestResult = null; saveAI(); toast('API key removed.'); render(); };
+        var tst = document.getElementById('btn-ai-test');
+        if (tst) tst.onclick = async function () {
+          if (!aiCfg.apiKey.trim()) { ui.aiTestResult = { ok: false, text: 'Enter a Gemini API Key first.' }; render(); return; }
+          ui.aiTesting = true; ui.aiTestResult = null; render();
+          try {
+            var reply = await callGeminiAPI('Reply in one short sentence confirming connection and my currentDay.', buildLocalContext());
+            aiCfg.lastSuccess = new Date().toLocaleString();
+            aiCfg.lastError = null;
+            aiCfg.requestCount = (aiCfg.requestCount || 0) + 1;
+            ui.aiTestResult = { ok: true, text: reply };
+          } catch (err) {
+            var em = (err && err.message) ? err.message : 'Connection failed.';
+            aiCfg.lastError = em;
+            aiCfg.requestCount = (aiCfg.requestCount || 0) + 1;
+            ui.aiTestResult = { ok: false, text: em };
+          }
+          ui.aiTesting = false;
+          saveAI();
+          render();
+        };
+
+        var exp = document.getElementById('btn-export');
+        if (exp) exp.onclick = function () {
+          var safe = JSON.parse(JSON.stringify(state));
+          delete safe.apiKey;
+          delete safe.aiSettings;
+          var blob = new Blob([JSON.stringify(safe, null, 2)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'police-bharti-backup-' + iso + '.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          toast('Backup exported (API key excluded).');
+        };
+        var imp = document.getElementById('inp-import');
+        if (imp) imp.onchange = function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              var parsed = JSON.parse(String(ev.target.result));
+              state = Object.assign({}, DEFAULT_STATE, parsed);
+              saveState();
+              toast('Backup imported successfully!');
+              render();
+            } catch (err) {
+              toast('Invalid JSON backup file.');
+            }
+          };
+          reader.readAsText(file);
+        };
+        var rst = document.getElementById('btn-reset-all');
+        if (rst) rst.onclick = function () {
+          var root = document.getElementById('modal-root');
+          root.innerHTML =
+            '<div class="modal-backdrop" id="rst-bg"><div class="modal-box" style="max-width:380px;border-radius:16px;">' +
+            '<div class="modal-head"><h3 style="font-size:15px;">Reset All Training Data?</h3></div>' +
+            '<div class="modal-body"><p class="text-xs text-muted mb-2">This clears all completed days, workout logs, recovery checks, and nutrition entries back to Day 1.</p>' +
+            '<div class="row mt-3"><button class="btn btn-secondary" style="flex:1;" id="rst-cancel">Cancel</button><button class="btn btn-danger" style="flex:1;" id="rst-ok">Confirm Reset</button></div></div></div></div>';
+          document.getElementById('rst-cancel').onclick = function () { root.innerHTML = ''; };
+          document.getElementById('rst-ok').onclick = function () {
+            state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            state.lastActiveDate = getDeviceISO();
+            ui.viewDay = 1;
+            saveState();
+            root.innerHTML = '';
+            toast('All data reset to Day 1.');
+            render();
+          };
+        };
+      }
+
+      // =====================================================================
+      // 10. MAIN RENDER
+      // =====================================================================
+      function render() {
+        var plan = SCHEDULE[state.currentDay - 1];
+        document.getElementById('header-sub').innerHTML = esc(fmtDate(getDeviceISO())) + ' • <strong>Day ' + state.currentDay + ' of 60 • Wk ' + plan.week + ' (' + esc(plan.phase) + ')</strong>';
+        renderNav();
+
+        var main = document.getElementById('app-main');
+        if (ui.tab === 'dashboard') main.innerHTML = renderDashboard();
+        else if (ui.tab === 'plan') main.innerHTML = renderPlan();
+        else if (ui.tab === 'workout') main.innerHTML = renderWorkout();
+        else if (ui.tab === 'exercises') main.innerHTML = renderExercises();
+        else if (ui.tab === 'nutrition') main.innerHTML = renderNutrition();
+        else if (ui.tab === 'coach') main.innerHTML = renderCoachAndSettings();
+
+        bindEvents();
+      }
+
+      render();
+    } catch (bootErr) {
+      showFatalError(bootErr);
+    }
+  })();
+  </script>
+</body>
+</html>
