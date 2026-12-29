@@ -305,6 +305,14 @@
       box-shadow: 0 12px 30px rgba(0,0,0,0.5); text-align: center;
     }
   </style>
+
+
+  <link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0f172a">
+
+
+  
 </head>
 <body>
   <!-- Fatal Error Boundary Box -->
@@ -2064,5 +2072,17 @@
     }
   })();
   </script>
+
+
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
+
+
+  
 </body>
 </html>
