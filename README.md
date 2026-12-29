@@ -3,7 +3,10 @@
 ![Status](https://img.shields.io/badge/Status-Active-22c55e?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Android%20PWA%20%7C%20Web-3b82f6?style=flat-square)
 ![Offline](https://img.shields.io/badge/Offline-100%25%20Capable-f59e0b?style=flat-square)
-![License](https://img.shields.io/badge/License-MIT-a855f7?style=flat-square)
+![License](https://img.shields.io/badge/License-Non--Commercial-purple?style=flat-square)
+## 📄 License
+
+This project is licensed under a **Personal & Non-Commercial License**. Free for personal, educational, and non-commercial use; commercial use or redistribution is prohibited without written permission. See [LICENSE](LICENSE) for full terms.
 
 **SHADOW** is a mobile-first, offline-capable Progressive Web Application (PWA) built for **Maharashtra Police Bharti** physical test preparation. Designed specifically for athletes training on mud/dirt grounds with minimal equipment, it combines structured 60-day progressive conditioning, real-world event analytics, safety-first readiness monitoring, affordable Indian nutrition tracking, and an AI coach with a deterministic offline fallback.
 
